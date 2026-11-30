@@ -85,8 +85,8 @@ grep -oE "^\| G[0-9]+ " docs/MuscleParadise/GATES-INDEX.md | grep -oE "[0-9]+" |
 
 | در پیش‌نویس | شمارهٔ نهایی | صاحب |
 |---|---|---|
-| `G44` بکاپ | **`G47` `BACKUP_ENCRYPTED_AT_REST`** | این دور |
-| `G45` پروفایل | **`G48` `DEPLOYMENT_PROFILE`** | این دور |
+| `G44` بکاپ | **`G47` `BACKUP_ENCRYPTED_AT_REST`** | این دور — ✅ **اجرا شد** (`b3dc96b`) |
+| `G45` پروفایل | **`G48` `DEPLOYMENT_PROFILE`** | این دور — ✅ **اجرا شد** (`b3dc96b`) |
 | — | `G46` `TREE_SCAN_SEPARATE_FROM_HISTORY` | **دور ۲۶-ب — قبل از این** |
 | — | `G45` `GITLEAKS_IGNORE_WELL_FORMED` | **دور ۲۶-الف — قبل از این** |
 | — | `G44` `SECURITY_SIGNALS_VISIBLE` | **دور ۲۵ — دست نزنید** |
@@ -99,6 +99,10 @@ grep -oE "^\| G[0-9]+ " docs/MuscleParadise/GATES-INDEX.md | grep -oE "[0-9]+" |
 
 دور **۲۶-ج** (`MUTATION_SCORE_READER_IS_HONEST`) **بعد از** این دور اجرا می‌شود
 و **`G49`** را می‌گیرد. این دور همچنان **`G47`** و **`G48`** می‌ماند — بدون تغییر.
+
+✅ **این دور اجرا شد.** `G47`/`G48` سبز، ۴۸ گیت، CI ۹/۹.
+⚠️ ولی حسابرسی مستقل **دو شکاف در `G47`** پیدا کرد — در ۲۶-ج بسته می‌شوند.
+(بخش ۳-۴ و ۳-۵ سند ۲۶-ج)
 
 ```
 ترتیب اجرا (نهایی):
