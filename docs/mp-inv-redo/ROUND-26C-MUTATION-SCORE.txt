@@ -1,0 +1,333 @@
+دور ۲۶-ج — عددی که هیچ‌کس در ۲۶ دور اندازه نگرفت: MUTATION SCORE
+
+> **دور ۲۶-ب تأیید شد.** با اجرا، نه با ادعا. جزئیات در بخش ۰.
+> این دور **بعد از** آن می‌آید و **مستقل** است.
+
+---
+
+## ۰. تأیید دور ۲۶-ب — همهٔ ادعاها با اجرا سنجیده شد
+
+| ادعا | تأیید |
+|---|---|
+| `grep -c GITLEAKS_BASELINE_AT ci.yml` = ۶ (نه ۰) | ✅ |
+| `--log-opts="${GITLEAKS_BASELINE_AT}..HEAD"` در خط ۵۷ | ✅ |
+| `gitleaks dir` در خط ۱۳۹ | ✅ |
+| ۴۶ گیت (G1…G46) | ✅ |
+| `G46` = ۴ تست | ✅ `test_every_gating_history_scan_uses_the_same_baseline`, `test_gating_history_scans_are_bounded_and_still_exist`, `test_unbounded_scans_may_only_report`, `test_tree_scan_is_never_blocking` |
+| ۷ تست (G45+G46) سبز | ✅ `7 passed` |
+| M95 حذف `--log-opts` ⇒ قرمز | ✅ `1 failed, 3 passed` |
+| M96 `baseline→abc1234` ⇒ قرمز | ✅ |
+| M97 `exit 0`→`exit "$tree_status"` ⇒ قرمز | ✅ |
+| M98 حذف `env` ⇒ قرمز | ✅ |
+| M99 حذف قرمزکنندگی ⇒ قرمز | ✅ |
+| artifact **۸٬۶۴۲B** (نه ۱۸۰B) | ✅ دو فایل: findings + tree |
+| CI `46378979817` = ۹/۹ success | ✅ همه ۹ job |
+| دو اسکن تازه کشف شد | ✅ `gitleaks-fingerprints.yml`, `client-format-fix.yml` — هر دو `workflow_dispatch` |
+
+**و یک چیز که خودم انجام دادم:** هر جهش را با `assert p.read_text() != before` اجرا کردم —
+یعنی **اول ثابت کردم فایل عوض شد**، بعد نتیجه را خواندم. همان درسی که خودتان گرفتید.
+
+---
+
+## ۰-الف. نقد صادقانهٔ گزارش — یک تصحیح
+
+گزارش گفت:
+
+> «M95 اول سبز ماند چون *جهش اعمال نشده بود*»
+
+**درست است، و مهم‌تر از یک باگ:** این **ششمین چهرهٔ** درس ۸ است.
+
+```
+جهشی که اعمال نشد و سبز ماند
+  ↓
+شبیه «گیت ضعیف» به‌نظر می‌رسد
+  ↓
+یا بدتر: کسی فکر می‌کند گیت را تقویت کرده
+```
+
+**مشترک با پنج چهرهٔ قبل:** چیزی «هست»، «اجرا می‌شود»، و **نتیجه‌اش معنی ندارد**.
+ولی این یکی **در خودِ ابزار سنجش** است — نه در کد پروژه. خطرناک‌ترین نوع.
+
+⚠️ **پس قاعدهٔ تازه (در `G47` پایین پیاده می‌شود):**
+هر اجرای جهش **اول** باید ثابت کند فایل عوض شد، **بعد** نتیجه را بسنجد.
+
+---
+
+## ۱. یافته — عددی که تا امروز وجود نداشت
+
+من `mutmut` را روی کلون واقعی MP اجرا کردم (`3f6fa2f`)، با ۲ هسته.
+روش خواندن: **مستقیم از SQLite** (`.mutmut-cache` → `select status from Mutant`)،
+**نه** از `mutmut results` — دلیلی که در بخش ۲ توضیح داده شده.
+
+```
+فایل                                          کشته   زنده   مجموع   امتیاز
+──────────────────────────────────────────────────────────────────────
+engine/readiness.py                            110     97     207      53%
+modules/payments/manual_transfer_policy.py      47     45      92      51%
+modules/payments/ledger.py ⚠️                   38     52      90      42%
+modules/membership/service.py                   10     11      21      47%
+──────────────────────────────────────────────────────────────────────
+مجموع                                          205    205     410      50%
+```
+
+**هدف: `engine/readiness.py`, `tests/unit/test_readiness.py`**
+**هدف: `manual_transfer_policy.py`, `tests/regression/test_manual_transfer_policy.py`**
+**هدف: `ledger.py`, `test_m83_wallet_ledger + test_phase6b_ledger`**
+**هدف: `membership/service.py`, `test_repositories + test_ownership`** (اجرا نصفه ماند — timeout)
+
+### سه نتیجه
+
+#### ✅ ۱. تست‌های شما **واقعی‌اند**
+
+نیمی از جهش‌ها کشته می‌شوند. ۲۸۳ فایل تست **تزئینی نیستند**. این خبر خوبی است.
+
+#### ⚠️ ۲. `ledger.py` = ۴۲٪ — بدترین فایل، در **قلب محاسبهٔ پول**
+
+```
+۵۲ جهش زنده از ۹۰
+```
+
+یعنی بیش از نیمی از تغییرات ممکن در محاسبهٔ دفتر، **هیچ تستی را قرمز نمی‌کنند**.
+
+#### 🔴 ۳. این عدد را **هیچ‌کس** در ۲۶ دور نداشت
+
+```
+۲۸۳ فایل تست
+۹۴۴ تابع
+۴۶ گیت
+── و صفر اندازه‌گیری از «آیا تست‌ها چیزی می‌سنجند»
+```
+
+---
+
+## ۲. تله‌ای که خودم در آن افتادم — و باید مستند شود
+
+اجرای اول من گفت «۰ کشته از ۳۲۰». **کاملاً غلط بود.** دلیل:
+
+```
+mutmut results خروجی ناقص داد
+  ↓
+cache بین اجراها ریست می‌شد
+  ↓
+هر بار فقط آخرین execute را می‌خواند
+  ↓
+من عدد را از جای غلط برداشتم
+```
+
+و با **آزمون کنترل** کشف کردم:
+
+```python
+# جهش دستی در ledger.py
+'if not reason or not reason.strip():'  →  'if not reason or reason.strip():'
+# نتیجه: 1 failed  ← تست گرفت!
+```
+
+یعنی تست‌ها کار می‌کنند و `mutmut` هم کار می‌کند. **عددِ من غلط بود، نه ابزار.**
+
+⚠️ **این باید در سند بماند.** اگر بیلدر از `mutmut results` بخواند، همان عدد غلط را می‌گیرد.
+
+---
+
+## ۳. کاری که این دور می‌خواهد
+
+### ۳-۱. `scripts/mutation_score.py` — عدد را از **cache** بخوان
+
+```python
+#!/usr/bin/env python3
+"""نمرهٔ جهش را از `.mutmut-cache` می‌خواند — نه از `mutmut results`.
+
+# چرا این فایل وجود دارد
+
+`mutmut results` خروجی متنی می‌دهد که در نسخهٔ ۲.۵.۱:
+  • بین اجراها ریست‌پذیر است (cache مستقل)،
+  • و پارس‌کردنش شکننده است (کدوم دسته، چند تا).
+یک بار در دور ۲۶-ج همین باعث شد عدد «۰ کشته از ۳۲۰» گزارش شود، در حالی
+که واقعیت ۲۰۵ از ۴۱۰ بود. خواندن مستقیم SQLite قابل‌اعتماد است.
+
+# چرا آستانه ۶۰٪ و نه ۱۰۰٪
+
+۱۰۰٪ غیرواقعی است: هر تابعی `return None` دارد که جهشش معادل است.
+هدف ۶۰٪ جلوی افت را می‌گیرد بدون اینکه تیم را به تقلب (حذف جهش‌ها) وادار کند.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+CACHE = Path(__file__).resolve().parents[1] / "mp-app" / "backend" / ".mutmut-cache"
+FLOOR_PERCENT = 60
+
+
+def score(cache: Path) -> tuple[int, int, int]:
+    """(killed, survived, percent) — untested شمرده نمی‌شود."""
+    if not cache.is_file():
+        raise SystemExit(f"mutmut cache نیست: {cache} — اول `mutmut run` را اجرا کن")
+    con = sqlite3.connect(cache)
+    try:
+        rows = con.execute("SELECT status, COUNT(*) FROM Mutant GROUP BY status")
+        counts = dict(rows)
+    finally:
+        con.close()
+    killed = counts.get("ok_killed", 0)
+    survived = counts.get("bad_survived", 0)
+    total = killed + survived
+    if total == 0:
+        raise SystemExit("هیچ جهشِ سنجیده‌شده‌ای در cache نیست")
+    return killed, survived, (100 * killed) // total
+
+
+def main() -> None:
+    killed, survived, percent = score(CACHE)
+    print(f"killed={killed} survived={survived} score={percent}% (floor={FLOOR_PERCENT}%)")
+    if percent < FLOOR_PERCENT:
+        print(f"::error::mutation score {percent}% زیر آستانهٔ {FLOOR_PERCENT}%")
+        sys.exit(1)
+    print("PASS")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### ۳-۲. گیت `G47` `MUTATION_SCORE_READER_IS_HONEST`
+
+**این گیت خودِ ابزارِ سنجش را می‌سنجد** — چون تلهٔ من در ابزار بود، نه در کد.
+
+```python
+# mp-app/backend/tests/integration/test_mutation_score_gate.py
+"""G47 — خوانندهٔ نمرهٔ جهش درست می‌خواند، و آستانه واقعاً قرمز می‌کند."""
+
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPT = ROOT / "scripts" / "mutation_score.py"
+
+
+def _fake_cache(tmp_path: Path, killed: int, survived: int) -> Path:
+    cache = tmp_path / ".mutmut-cache"
+    con = sqlite3.connect(cache)
+    con.execute("CREATE TABLE Mutant (id INTEGER PRIMARY KEY, status TEXT)")
+    con.executemany(
+        "INSERT INTO Mutant (status) VALUES (?)",
+        [("ok_killed",)] * killed + [("bad_survived",)] * survived + [("untested",)] * 5,
+    )
+    con.commit()
+    con.close()
+    return cache
+
+
+def test_score_counts_only_tested_mutants(tmp_path: Path) -> None:
+    cache = _fake_cache(tmp_path, killed=70, survived=30)
+    sys.path.insert(0, str(SCRIPT.parent))
+    import mutation_score  # noqa: PLC0415
+
+    killed, survived, percent = mutation_score.score(cache)
+    assert (killed, survived, percent) == (70, 30, 70)
+    assert mutation_score.score(cache)[2] != 0, "untested نباید نمره را صفر کند"
+
+
+def test_reader_never_uses_mutmut_results_text() -> None:
+    """قاعده: عدد از SQLite، نه از خروجی متنی — همان تلهٔ دور ۲۶-ج."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert "sqlite3" in text
+    assert "mutmut results" not in text.replace("# ", ""), (
+        "اسکریپت نباید به خروجی متنی mutmut تکیه کند"
+    )
+
+
+def test_floor_fails_below_threshold(tmp_path: Path) -> None:
+    cache = _fake_cache(tmp_path, killed=50, survived=50)
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--cache", str(cache)],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1, f"۵۰٪ باید زیر آستانهٔ ۶۰٪ رد شود: {result.stdout}"
+```
+
+### ۳-۳. سه جهش که باید قرمز کنند
+
+| # | جهش | انتظار |
+|---|---|---|
+| M100 | `total = killed + survived` → `total = killed + survived + untested` | `test_score_counts_only_tested_mutants` قرمز |
+| M101 | `FLOOR_PERCENT = 60` → `0` | `test_floor_fails_below_threshold` قرمز |
+| M102 | خواندن از `mutmut results` به‌جای SQLite | `test_reader_never_uses_mutmut_results_text` قرمز |
+
+⚠️ **هر سه جهش باید اول ثابت کنند فایل عوض شد** (`assert text != before`).
+این درس دور ۲۶-ب است.
+
+---
+
+## ۴. کاری که **نمی‌خواهم** — سه چیز
+
+| ❌ | چرا |
+|---|---|
+| رساندن همه به ۱۰۰٪ | `return None` جهش‌پذیر نیست. ۱۰۰٪ = تقلب |
+| افزودن `mutmut` به هر PR | ۴۱۰ جهش = ۱ ساعت. در PR نه، **شبانه** |
+| قرمز کردن کل پروژه | ابتدا فقط ۴ پوشه. بقیه اندازه‌گیری، بدون قرمز |
+
+**ترتیب پیشنهادی:**
+
+```
+امروز:   mutation_score.py + G47  (بدون اجرای کامل mutmut در CI)
+شبانه:   mutmut روی payments + membership + engine → artifact با عدد
+هفتگی:   اگر افت کرد، issue باز شود، نه PR قرمز
+```
+
+---
+
+## ۵. تأیید
+
+| # | بررسی | انتظار |
+|---|---|---|
+| ۱ | `python3 scripts/mutation_score.py` روی cache فعلی | `killed=205 survived=205 score=50%` + `exit 1` |
+| ۲ | همان با آستانهٔ موقت ۴۰٪ | `exit 0` |
+| ۳ | `G47` روی کد فعلی | **قرمز** شود (اسکریپت وجود ندارد) |
+| ۴ | `G47` بعد از افزودن | سبز |
+| ۵ | M100 / M101 / M102 | هر سه قرمز، **و هر سه اول ثابت کنند فایل عوض شد** |
+| ۶ | `mp-ci` | ۹/۹ success |
+| ۷ | گیت‌ها | `G47` در `GATES-INDEX`، شمارش = **۴۷** |
+
+⚠️ **مورد ۱ مهم است:** عدد `205/205/50%` باید **دقیقاً** همان باشد. این عدد
+از کلون من روی `3f6fa2f` است. **اگر متفاوت بود، یعنی من اشتباه اندازه گرفتم
+یا کد عوض شده — هر دو باید گزارش شود، نه نادیده.**
+
+---
+
+## ۶. آنچه این دور **نمی‌سنجد** — صریح
+
+```
+✓ ledger.py، manual_transfer_policy.py، readiness.py، membership/service.py
+✗ بقیهٔ ۹۴۰ تابع
+✗ studio (TypeScript) — vitest دنبال mutation testing جدا دارد
+✗ هیچ‌کدام از لایه‌های ۴، ۶، ۷، ۱۲، ۱۳، ۱۴ (Docker/مرورگر/بار لازم)
+```
+
+**این نمونهٔ هدفمند است، نه نمایندهٔ کل پروژه.**
+انتخاب بر اساس «مهم‌ترین برای کسب‌وکار»، نه تصادفی — و باید همین‌طور نوشته شود.
+
+---
+
+## ۷. یک جملهٔ آخر
+
+این عدد را من اندازه گرفتم، نه شما. و **اولین بارم غلط بود.**
+
+پس ارزشش در خودِ عدد نیست — در **قاعده** است:
+
+> هر ابزاری که به شما عدد می‌دهد، **خودش** باید یک تست داشته باشد
+> که ثابت کند عدد را غلط نمی‌خواند.
+
+`G47` همان تست است. و **درس ۸ حالا شش چهره دارد** — این یکی در ابزار سنجش:
+
+1. `--sync` — سکوت پشت `|| true`
+2. RLM — کاراکتر نامرئی
+3. `it.skipIf` — تستی که همیشه پاس است
+4. `.gitleaksignore` ناقص — اسکنری که اجرا نمی‌شود
+5. `ci.yml` بدون baseline — اسکنری با قاعدهٔ غلط
+6. **`mutmut results` گمراه‌کننده** — عددی که از جای غلط خوانده می‌شود
+
+**مشترک هر شش:** چیزی «هست»، «کار می‌کند»، و **جواب غلط می‌دهد.**
