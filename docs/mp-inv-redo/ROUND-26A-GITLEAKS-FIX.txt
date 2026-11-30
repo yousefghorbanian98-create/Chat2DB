@@ -1,0 +1,263 @@
+دور ۲۶-الف — فوری: اسکن رمز در CI وجود ندارد (یک خط آن را کشته)
+
+> **این پیام جدا از دور ۲۶ است.** دور ۲۶ (پروفایل استقرار + G45/G46 شما) بعد از این.
+> این را **اول** بخوان و ببند، چون مستقل از هر چیز دیگری است.
+
+---
+
+## ۱. یافته — با اجرا اثبات شد، نه با حدس
+
+سه اجرای پیاپی `mp-ci` قرمز شد، و در هر سه:
+
+```
+secret-scan → failure
+  step 4  Verify exact signing exceptions with synthetic secrets → failure
+  step 5  Scan full Git history (redacted metadata)               → skipped
+```
+
+**قدم ۵ — تنها اسکن واقعی تاریخچهٔ Git — هرگز اجرا نشده است.**
+
+لاگ در محیط من خواندنی نیست (`blob.core.windows.net` مسدود است). پس
+`gitleaks` را با یک استاب جایگزین کردم که فقط `version` را برمی‌گرداند،
+و اسکریپت را اجرا کردم. نتیجه:
+
+```
+File "scripts/test_retired_signing_scan.py", line 59, in main
+    raise AssertionError("Every ignore must be an exact commit/path/rule/line fingerprint")
+AssertionError: Every ignore must be an exact commit/path/rule/line fingerprint
+```
+
+**شکست قبل از رسیدن به اسکنر است.** هیچ کد گیتلیکس اجرا نشد.
+
+---
+
+## ۲. علت دقیق — یک خط
+
+قاعدهٔ خط ۵۷–۵۹:
+
+```python
+fingerprint = re.compile(r"^[0-9a-f]{40}:[^:]+:[a-zA-Z0-9_-]+:[1-9][0-9]*$")
+if not all(fingerprint.fullmatch(line) for line in lines):
+    raise AssertionError("Every ignore must be an exact commit/path/rule/line fingerprint")
+```
+
+سه خط از ۵۰۲ خط رد می‌شوند. با اجرای همان regex روی `.gitleaksignore`
+در `334ae10`:
+
+```
+خطوط مؤثر: 502   |   نامعتبر: 1
+
+❌ docs/MuscleParadise/REPORT-QF-00-BASELINE-2026-11-19.md:generic-api-key:81
+```
+
+**commit hash ندارد.** الگوی درست `<40-hex>:<path>:<rule>:<line>` است؛ این
+یکی فقط `<path>:<rule>:<line>` است. ۵۰۱ خط دیگر درست‌اند.
+
+⚠️ این خط را **حذف نکن و کورکورانه hash اضافه نکن** — پایین توضیح داده‌ام چرا.
+
+---
+
+## ۳. آن finding چیست؟ — مثبت کاذب
+
+خط ۸۱ در `REPORT-QF-00-BASELINE-2026-11-19.md`:
+
+```
+2. تولید OpenAPI در حافظهٔ process محلی با `from app.main import app; app.openapi()`
+   ... --evidence_output ff4f7f963cbf10a2... ev_55d66190a59f...
+```
+
+دو رشتهٔ ۶۴-نویسه‌ای hex — **SHA-256 یک artifact**، نه رمز. قاعدهٔ
+`generic-api-key` روی entropy بالا گیر می‌کند، و این کاملاً درست است
+(کارش همین است).
+
+پس این یک **false positive مستندشده** است، نه یک نشت.
+
+---
+
+## ۴. اصلاح — دو بخش، هر دو لازم
+
+### الف) خط را با fingerprint کامل جایگزین کن
+
+طول ثابت است (۴۰ نویسه). fingerprint باید یکی از این دو باشد:
+
+```bash
+# کدام کامیت این فایل را با آن خط آورد؟
+git log --all --format=%H --diff-filter=A -- \
+  docs/MuscleParadise/REPORT-QF-00-BASELINE-2026-11-19.md
+
+# یا اگر چند کامیت دارد، کدام‌یک خط ۸۱ را ساخت؟
+git log --all -S "ff4f7f963cbf10a2" --format=%H -- \
+  docs/MuscleParadise/REPORT-QF-00-BASELINE-2026-11-19.md
+```
+
+سپس:
+
+```
+<آن-40-hex>:docs/MuscleParadise/REPORT-QF-00-BASELINE-2026-11-19.md:generic-api-key:81
+```
+
+⚠️ **اگر بیش از یک کامیت آن خط را دارد، هر کدام یک خط جدا می‌گیرند.**
+`.gitleaksignore` **دقیق** است — به path/rule/line تکیه نمی‌کند، به
+commit+path+rule+line تکیه می‌کند. یک fingerprint فقط یک finding را
+خاموش می‌کند.
+
+⚠️ **اگر آن finding واقعاً یک رمز زنده بود** (نیست، ولی اگر شد):
+hash اضافه نکن — کلید را **بازنشسته** کن، مثل OPS-04. خاموش‌کردن
+fingerprint برای یک رمز زنده، همان «ابزاری که خودش را پنهان می‌کند».
+
+### ب) گیت `G45 GITLEAKS_IGNORE_WELL_FORMED`
+
+این کلاس باگ **باید** یک گیت داشته باشد، وگرنه برمی‌گردد:
+
+```python
+# mp-app/backend/tests/integration/test_gitleaks_ignore_gate.py
+"""G45 — هر خط .gitleaksignore یک fingerprint دقیق و یکتا است."""
+
+import re
+from pathlib import Path
+
+POLICY = Path(__file__).resolve().parents[3] / ".gitleaksignore"
+FINGERPRINT = re.compile(r"^[0-9a-f]{40}:[^:]+:[a-zA-Z0-9_-]+:[1-9][0-9]*$")
+
+
+def _entries() -> list[str]:
+    return [
+        line.strip()
+        for line in POLICY.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+
+
+def test_every_entry_is_an_exact_fingerprint() -> None:
+    bad = [line for line in _entries() if not FINGERPRINT.fullmatch(line)]
+    assert bad == [], f"malformed .gitleaksignore entries: {bad}"
+
+
+def test_no_duplicate_entries() -> None:
+    entries = _entries()
+    assert len(entries) == len(set(entries)), "duplicate .gitleaksignore entries"
+
+
+def test_entry_count_is_at_least_the_reviewed_baseline() -> None:
+    # عدد از فایل می‌آید، ولی نباید بی‌دلیل کوچک شود — حذف بی‌توضیح = نشت دوباره
+    assert len(_entries()) >= 502, "entries shrank without a recorded reason"
+```
+
+**چهار جهش که باید قرمز کنند** (بدون این، گیت تزئینی است):
+
+| # | جهش | انتظار |
+|---|---|---|
+| M1 | یک خط را بدون ۴۰-نویسه بگذار | `test_every_entry_is_an_exact_fingerprint` قرمز |
+| M2 | یک خط را دو بار بگذار | `test_no_duplicate_entries` قرمز |
+| M3 | همهٔ خطوط را حذف کن | `test_entry_count_is_at_least_the_reviewed_baseline` قرمز |
+| M4 | `[1-9]` را به `[0-9]` عوض کن (خط ۰ مجاز شود) | باید سبز **بماند** — و این درست است، چون خط ۸۱ معتبر است. جهش M1 کافی است |
+
+⚠️ **M4 عمداً «سبز بماند» است.** جهشی که قرمز نمی‌کند، جهش نیست —
+این را بنویس تا کسی بعداً فکر نکند گیت ناقص است.
+
+---
+
+## ۵. چرا این یافته مهم است — بیرون از خودِ باگ
+
+سه چیز را هم‌زمان آشکار می‌کند:
+
+### ۵-۱. تصمیم شما (`CI-CVE-02`) هنوز اجرا نشده
+
+شما گفتید: «گذشته را قبول کن، فقط جلوی رمزهای تازه را بگیر.»
+
+`CI-CVE-02` = مقایسه با `GITLEAKS_BASELINE_AT`. ولی آن اسکن در قدم ۵ است،
+و قدم ۵ **هرگز اجرا نشده**. پس تصمیم شما **پیاده نشده** — نه بد، نه خوب،
+**صفر**.
+
+### ۵-۲. `run()` خطا را پنهان می‌کند — و همین سه روز را سوزاند
+
+```python
+def run(args, *, env, data=None) -> bytes:
+    result = subprocess.run(args, input=data, capture_output=True, env=env, check=False)
+    if result.returncode:
+        # Do not expose command output: scanners and Git may handle fixture secrets.
+        raise RuntimeError(f"{Path(args[0]).name} failed (exit {result.returncode})")
+```
+
+دلیلش **درست** است — خروجی اسکنر نباید رمز را چاپ کند. ولی نتیجه‌اش این
+بود که سه اجرا قرمز شد و **هیچ‌کس نفهمید چرا**. اختلاف بین:
+
+- `AssertionError` از منطق خودِ اسکریپت (هیچ رمزی درگیر نیست — **بی‌خطر برای چاپ**)
+- `RuntimeError` از گیتلیکس/گیت (خروجی ممکن است رمز داشته باشد — **پنهان بمان**)
+
+**باید تفکیک شوند.** assert‌های خودتان باید پیام کامل بدهند.
+
+### ۵-۳. «ابزاری که خودش را از دیده‌ها پنهان می‌کند» — چهرهٔ چهارم
+
+درس ۸ را در دور ۲۴ نوشتید. سه چهره‌اش را دیدید: `--sync`، RLM، `it.skipIf`.
+
+**این چهرهٔ چهارم است، و بدترینشان:**
+
+```
+یک خط ناقص در .gitleaksignore
+  ↓ اسکریپت قبل از اسکن AssertionError می‌دهد
+  ↓ قدم ۵ (اسکن واقعی) همیشه skipped
+  ↓ job قرمز است، ولی به دلیل «قاعده شکست»، نه «رمز پیدا شد»
+  ↓ همه یاد می‌گیرند این redness را نادیده بگیرند
+  ↓ اسکنر مرده است، ولی در فهرست زنده به‌نظر می‌رسد
+```
+
+بدتر از `--sync`: آن یکی **غایب** بود. این یکی **حاضر است و کار نمی‌کند** —
+و همین خطرناک‌تر است، چون کسی دنبالش نمی‌رود.
+
+---
+
+## ۶. تأیید — دقیقاً همین‌ها را نشان بده
+
+| # | بررسی | انتظار |
+|---|---|---|
+| ۱ | `python3 scripts/test_retired_signing_scan.py` روی `334ae10` | `AssertionError` در خط ۵۹ |
+| ۲ | همان بعد از اصلاح | `PASS: reviewed exact fingerprints and synthetic Gitleaks regression (8.30.1)` |
+| ۳ | `secret-scan` job | **قدم ۵ باید اجرا شود** — نه `skipped` |
+| ۴ | قدم ۵ | موفق، و artifact `gitleaks-findings-metadata` ساخته شود |
+| ۵ | `G45` روی کد فعلی | **قرمز** شود (چون هنوز یک خط بد دارد) — نه سبز |
+| ۶ | `G45` بعد از اصلاح | سبز |
+| ۷ | جهش M1 → M2 → M3 | هر سه قرمز |
+| ۸ | `CI-CVE-02` | با `GITLEAKS_BASELINE_AT=1fa5c36`، finding قبل از baseline = NOTE، بعد از آن = قرمز |
+
+⚠️ **مورد ۵ مهم است:** گیت `G45` باید **اول قرمز شود**، بعد اصلاح.
+اگر اول سبز شد، یعنی چیزی را نمی‌سنجد.
+
+---
+
+## ۷. کاری که نباید بکنی
+
+| ❌ | چرا |
+|---|---|
+| `|| true` روی قدم ۴ | همان بیماری — فقط خفه‌اش می‌کند |
+| حذف کل `.gitleaksignore` | ۵۰۱ finding مستندشده را دوباره قرمز می‌کند |
+| اضافه کردن hash بدون بررسی تاریخچه | اگر finding در ۳ کامیت باشد، یکی خاموش و دو تا قرمز می‌مانند |
+| کوتاه کردن assert در خط ۵۹ | قاعده درست است؛ **داده** غلط است |
+| `--exit-code 0` در گیتلیکس | همان `|| true` با اسم دیگر |
+
+---
+
+## ۸. ترتیب کار
+
+```
+۱. تاریخچه را بگردان: کدام کامیت(ها) خط ۸۱ را دارند؟
+۲. fingerprint دقیق‌شان را بنویس (هر کامیت یک خط)
+۳. G45 را بنویس — اول باید قرمز شود
+۴. اصلاح خط را اعمال کن — G45 سبز
+۵. secret-scan را اجرا کن — قدم ۴ و ۵ هر دو اجرا شوند
+۶. CI-CVE-02 را روی همان اجرا ثابت کن (baseline=1fa5c36)
+۷. evidence بنویس: «قبل: قدم ۵ = skipped · بعد: قدم ۵ = success، N finding، 0 تازه»
+```
+
+---
+
+## ۹. یک جملهٔ آخر
+
+این باگ از **هیچ گیتی** رد نشد — نه ۴۴ گیت، نه ruff، نه bandit، نه semgrep.
+چون همهٔ آن‌ها **کدی را می‌سنجند که اجرا می‌شود**. این یکی در **کدی بود که
+اجرا نمی‌شد**.
+
+گیت `G45` تنها چیزی است که می‌تواند این را بگیرد، چون خودش `.gitleaksignore`
+را می‌خواند و نه اسکنر را.
+
+**بعدش، دور ۲۶ اصلی را بفرست.** ولی اول این.
