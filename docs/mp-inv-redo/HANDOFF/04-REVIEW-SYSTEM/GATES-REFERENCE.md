@@ -499,3 +499,65 @@ grep -rn 'icon: "[^a-z]' src/ | wc -l
 | ۷ emoji به‌جای آیکون | ✅ واقعی |
 | `dash` و `middle-dot` | 🟡 سلیقه‌ای |
 | `:focus-visible` | ❌ مثبت کاذب |
+
+
+---
+
+## ♿ L7 — دسترسی‌پذیری خودکار (axe-core)
+
+```bash
+npx vitest run tests/axe-app.test.tsx tests/axe-gate.test.tsx tests/volumeMeterA11y.test.tsx
+```
+
+| | |
+|---|---|
+| **آستانه** | ۰ نقض WCAG 2.1 A/AA |
+| **بسته** | `axe-core@4.14.1` (MPL-2.0) · `vitest-axe@0.1.0` (MIT) |
+| **dependency** | axe-core: **۰** |
+
+### ⚠️⚠️ دو تله که تست را **دروغگو** می‌کند
+
+**تلهٔ ۱ — صفحهٔ خالی = ۰ نقض**
+
+```
+PROBE[dashboard] len=0 h=0 btn=0 tbl=0
+✗ 13 tests "passed"     ← همه خالی بودند!
+```
+
+**هر گیت a11y باید اول طول متن را بسنجد:**
+
+```tsx
+const len = (container.textContent || "").trim().length;
+expect(len, "صفحه خالی رندر شد — stub ناقص است").toBeGreaterThan(300);
+const r = await axe(container, OPTS);
+expect(r.violations).toEqual([]);
+```
+
+**تلهٔ ۲ — راه‌اندازی اشتباه**
+
+| حدس | واقعیت |
+|---|---|
+| مسیر `/dashboard` | ❌ — `/staff/<page>` |
+| توکن در `localStorage` | ❌ — `sessionStorage`، کلید `mp_token` |
+
+### محدودیت مستند
+
+**jsdom رنگ محاسبه‌شده ندارد** → `color-contrast` خاموش است.
+برای کنتراست باید Chromium واقعی اجرا شود (`/tmp/axe-real2.mjs` به‌عنوان الگو).
+
+---
+
+## 🛡️ L8 — resist crash (شبکهٔ امن)
+
+```bash
+grep -c "ErrorBoundary" src/App.tsx        # باید ≥ ۲
+grep -rn "console\." src/ | wc -l         # باید ۰ (G28)
+```
+
+| | |
+|---|---|
+| **آستانه** | هر `<Page />` داخل `ErrorBoundary` |
+| **فعلی** | ✅ staff + member هر دو |
+
+**چرا:** ۸۹ نقطهٔ `.map()` روی دادهٔ شبکه و صفر اعتبارسنجی runtime.
+TypeScript در runtime وجود ندارد.

@@ -74,3 +74,36 @@ eslint:       0 خطا / 0 هشدار
 تست:          598 pass / 15 skip / 0 fail
 RELEASE:      NO-GO
 ```
+
+
+---
+
+## 🆕 `08-SESSION-2026-12-02/` — باگ‌های صفحهٔ سفید و گیت axe
+
+**این بخش بعد از بقیهٔ پکیج اضافه شد. اگر فقط یک چیز می‌خوانی، همین.**
+
+| فایل | چه |
+|---|---|
+| `SESSION-ACHIEVEMENTS.md` | **همهٔ دستاوردها با عدد — از اینجا شروع کن** |
+| `REAL-PROBLEM-FOUND.md` | مشکل واقعی MP چه بود (نه آنچه فکر می‌کردیم) |
+| `HALLMARK-EVALUATION.md` | sloplint — گیت لایهٔ ۶ |
+| `THREE-LINKS-EVALUATION.md` | Astryx · magic-mcp · hairline |
+| `BOARDUI-EVALUATION.md` | BoardUI + باگ `meter` |
+| `code/` | ۶ فایل اصلاح‌شده + ۴ تست — آماده برای کپی |
+
+### سه چیزی که **باید** بدانی
+
+```
+۱. ErrorBoundary قبلاً ۰ بود  →  الان هر صفحه شبکهٔ امن دارد
+۲. .map() روی دادهٔ شبکه ۸۹   →  اعتبارسنجی runtime ۰ بود
+۳. role="meter" صفر بود       →  پنل حجم برای صفحه‌خوان خاموش بود
+```
+
+### گیت جدید (لایهٔ ۶)
+
+```bash
+bash 04-REVIEW-SYSTEM/run-sloplint.sh
+```
+
+**⚠️ عدد کل را نخوان:** ۴۲۴ FAIL که ۳۲۹ تایش `visual-concepts/` است (نمونه، نه محصول).
+**عدد واقعی محصول: ۷۰.**

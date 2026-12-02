@@ -98,3 +98,22 @@ README.md             69 خط   ← نمای کلی
 
   P0-1 — حذف hint جعلی `G ${i+1}` از AuditMuscleMap.tsx:64
   زمان: ۱۰ دقیقه · مستقل · بدون وابستگی
+
+
+================================================================
+08-SESSION-2026-12-02/  ← جدید
+================================================================
+  SESSION-ACHIEVEMENTS.md     همهٔ دستاوردها با عدد
+  REAL-PROBLEM-FOUND.md       مشکل واقعی: ۳ باگ صفحهٔ سفید
+  HALLMARK-EVALUATION.md      sloplint → گیت لایهٔ ۶
+  THREE-LINKS-EVALUATION.md   Astryx / magic-mcp / hairline
+  BOARDUI-EVALUATION.md       BoardUI / role="meter"
+  code/                       ۶ فایل + ۴ تست، آماده کپی
+
+سه عدد که باید بدانی:
+  ErrorBoundary قبلاً : ۰  →  الان per-page
+  .map() روی شبکه     : ۸۹
+  role="meter"        : ۰  →  الان در VolumePanel
+
+گیت لایه ۶: bash 04-REVIEW-SYSTEM/run-sloplint.sh
+  کل ۴۲۴ FAIL · محصول واقعی ۷۰ (۳۲۹ تای آن visual-concepts است)
