@@ -1,0 +1,47 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>hairline × MP</title>
+<style>
+:root{
+  --bg:#0B0F14; --surface:#111827; --primary:#00B86A; --primaryLight:#34D399;
+  --accent:#FFD700; --textPrimary:#F3F6F8; --textSecondary:#9CA3AF;
+  --border:rgba(0,184,106,.18);
+  /* پالت hairline از توکن‌های MP */
+  --hairline-plate:#0B0F14;
+  --hairline-hi:#00B86A;
+  --hairline-edge:#34D399;
+  --hairline-mid:#1f6b4d;
+  --hairline-lo:#123a2c;
+  --hairline-stroke:0.9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--textPrimary);font-family:system-ui,Vazirmatn,sans-serif;padding:40px 32px}
+h1{font-size:22px;font-weight:800;margin-bottom:6px}
+p.sub{color:var(--textSecondary);font-size:13px;margin-bottom:32px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1180px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;
+      box-shadow:0 8px 32px rgba(2,6,12,.45)}
+.card h2{font-size:12px;font-weight:700;color:var(--textSecondary);margin-bottom:10px;
+         letter-spacing:.02em}
+.fig{width:100%;aspect-ratio:5/4;border-radius:10px;overflow:hidden;background:var(--bg)}
+</style></head><body>
+<h1>hairline × Muscle Paradise</h1>
+<p class="sub">۳۳ فیگور ایزومتریک · پالت از <code>design-tokens.json</code> خود MP · بدون dependency</p>
+<div class="grid">
+  <div class="card"><h2>plot — نمودار</h2><div class="fig" id="f-plot"></div></div>
+  <div class="card"><h2>terrain — میدان</h2><div class="fig" id="f-terrain"></div></div>
+  <div class="card"><h2>hub — شبکه</h2><div class="fig" id="f-hub"></div></div>
+</div>
+<script type="module">
+import { plot, terrain, hub } from "/node_modules/@lucasmarkes/hairline/dist/index.js";
+const opts = { intensity: .7, theme: "dark", play: true };
+const mk = (name, fn) => {
+  const el = document.getElementById("f-" + name);
+  el.dataset.name = name;
+  window.__figs = window.__figs || {};
+  window.__figs[name] = fn(el, opts);
+  const c = el.querySelector("svg, canvas");
+  return { name, tag: c ? c.tagName : "none", w: Math.round(el.getBoundingClientRect().width) };
+};
+window.__probe = [mk("plot", plot), mk("terrain", terrain), mk("hub", hub)];
+console.log(JSON.stringify(window.__probe));
+</script></body></html>
