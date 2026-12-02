@@ -423,3 +423,79 @@ echo "───────────────"
 echo "pass=$pass fail=$fail"
 [ "$fail" -eq 0 ] || exit 1
 ```
+
+
+---
+
+## لایهٔ ۶ — ضد-اسلپ (Hallmark sloplint)
+
+**منبع:** `nutlope/hallmark` (MIT) · **نصب:** `git clone --depth 1 https://github.com/nutlope/hallmark.git /tmp/hallmark`
+
+### L6-1 · sloplint محصول
+
+```bash
+bash docs/mp-inv-redo/HANDOFF/04-REVIEW-SYSTEM/run-sloplint.sh
+```
+
+| | |
+|---|---|
+| **آستانه** | ۰ FAIL در `components/` و `pages/` |
+| **فعلی** | 🔴 **۷۰** (components 48 · pages 22) |
+| **زمان** | ~۲ ثانیه |
+
+**⚠️⚠️ هشدار بزرگ — عدد کل را نخوان:**
+```
+کل src = 424 FAIL   ← ۳۲۹ تای آن visual-concepts/ است (نمونهٔ طراحی)
+                   ← ۲۰ تای آن audit/ است (صفحهٔ بازبینی)
+                   ← عدد واقعی محصول = ۷۰
+```
+
+### L6-2 · بدون رنگ inline
+
+```bash
+grep -rn 'style={{[^}]*#[0-9a-fA-F]\{6\}' src/components src/pages | wc -l
+```
+
+| | |
+|---|---|
+| **آستانه** | ۰ |
+| **فعلی** | 🟡 ۲۱ |
+
+**چرا:** رنگ باید توکن باشد، نه hex. (همان P7-7)
+
+### L6-3 · آیکون SVG، نه کاراکتر
+
+```bash
+grep -rn 'icon: "[^a-z]' src/ | wc -l
+```
+
+| | |
+|---|---|
+| **آستانه** | ۰ |
+| **فعلی** | ✅ ۰ (بعد از اصلاح `Sidebar.tsx`) |
+
+---
+
+## ⚠️ ۳ جایی که sloplint اشتباه می‌کند
+
+| gate | ادعا | واقعیت |
+|---|---|---|
+| **26a** | «هیچ `:focus-visible` نیست» | ❌ **مثبت کاذب** — `.focus-ring` در `index.css:79` هست |
+| **19** | «dash `—` در متن ممنوع» | 🟡 **سلیقهٔ غربی** — در فارسی رایج است |
+| **63** | «middle-dot `·` ممنوع» | 🟡 همان |
+
+**قانون:** هر یافتهٔ ابزار را **خودت تأیید کن**، بعد اصلاح.
+
+---
+
+## 📊 نتیجهٔ واقعی اولین اجرا
+
+| یافته | حکم |
+|---|---|
+| ۱۲ آیکون با کاراکتر متنی در `Sidebar.tsx` | ✅ **باگ واقعی — اصلاح شد** |
+| کارت در کارت (`Sidebar.tsx:133`) | ✅ واقعی |
+| ۲۱ رنگ hard-code در inline style | ✅ واقعی |
+| `#fff` خالص در ۲ جا | ✅ واقعی |
+| ۷ emoji به‌جای آیکون | ✅ واقعی |
+| `dash` و `middle-dot` | 🟡 سلیقه‌ای |
+| `:focus-visible` | ❌ مثبت کاذب |
