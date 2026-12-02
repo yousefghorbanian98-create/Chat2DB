@@ -1,0 +1,49 @@
+/*
+ * Tailwind v4 theme extracted from http://localhost:5189/audit.html on 2026-12-02T15:28:38.179Z
+ * dembrandt v0.43.0
+ *
+ * Observed values only. Every token below was measured on the page; no
+ * shades, states or scale steps were generated. Tailwind defaults still
+ * apply for anything not listed here, so extend rather than replace.
+ *
+ * This is a draft to check, not a source of truth. Each token carries the
+ * evidence behind it; read down the counts and drop what the page only did
+ * once before you build on this file.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-background: #0b0f14;  /* semantic */
+  --color-text: #f3f6f8;        /* semantic */
+
+  /* Typography */
+  --font-vazirmatn-variable: "Vazirmatn Variable", Vazirmatn, system-ui;  /* heading-3 */
+  --text-heading-3: 24px;                                                 /* heading-3 */
+  --text-heading-3--line-height: 1.33;
+  --text-ui: 14px;                                                        /* ui */
+  --text-ui--line-height: 1.5;
+  --text-caption: 12px;                                                   /* caption */
+  --text-caption--line-height: 1.57;
+  --font-weight-semibold: 600;
+  --font-weight-normal: 400;
+
+  /* Spacing */
+  --spacing: 4px;  /* 4px scale */
+
+  /* Radius */
+  --radius-sm: 2px;   /* 3x */
+  --radius-md: 3px;   /* 5x */
+  --radius-lg: 12px;  /* 7x */
+  --radius-xl: 16px;  /* 3x */
+
+  /* Shadows */
+  --shadow-sm: rgba(243, 246, 248, 0.04) 0px 2px 0px 0px;
+  --shadow-md: rgba(0, 0, 0, 0.03) 0px 1px 2px 0px, rgba(0, 0, 0, 0.02) 0px 1px 6px -1px, rgba(0, 0, 0, 0.02) 0px 2px 4px 0px;
+
+  /* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
