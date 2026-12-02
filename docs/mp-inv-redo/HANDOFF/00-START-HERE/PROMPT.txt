@@ -21,6 +21,9 @@ STATE_FILE:         docs/mp-inv-redo/HANDOFF/02-STATE/BUILD-STATE.md
 SCOPE:              P0 → P8  (بخش‌های TODO)  ·  B-1 اول
 EVIDENCE_DIR:       docs/mp-inv-redo/HANDOFF/06-EVIDENCE-TEMPLATES/evidence/{{تاریخ}}/{{ID}}/
 AUTONOMY:           LOCAL_BUILD_COMMIT_PUSH
+FETCH_RULE:         git config --get remote.origin.fetch  ← باید refs/heads/* باشد
+                    git fetch origin --prune && git ls-remote origin --heads
+                    «git branch -r» دروغ می‌گوید اگر fetch محدود باشد
 GATES:              npx tsc -b
                     npx eslint .
                     npx vitest run
@@ -39,6 +42,16 @@ REPORT_LANG:        fa
 کارهای محلی، برگشت‌پذیر و درون SCOPE را پشت‌سرهم، بدون پرسیدن تأیید، انجام بدهی،
 commit کنی و به همان BRANCH بفرستی. پرسیدن «ادامه بدهم؟» یا پایان‌دادن نوبت با
 سؤال، نقض این قرارداد است. کار بعدی را خودت انتخاب کن و همان‌جا شروع کن.
+
+⚠️ قبل از هر کاری: دو تبار
+
+  LOCAL  `557937f`  ← نقشهٔ عضلات + OTP + پالت فرمان + ۲۷۱ تست (+2040 خط)
+  REMOTE `c98446a`  ← MASTER-HANDOFF + sandbox + cross-spawn 7.1.2 (+949 خط)
+  merge-base `24b4442` · فایل مشترک ۰ · merge تست‌شده ✅ (tsc 0، 598 pass)
+
+  اگر این دو ادغام نشده‌اند، **اول** مالک باید `MERGE-SCRIPT.sh` را اجرا کند.
+  تو نمی‌توانی push کنی (403) — پس اگر B-1 باز است، روی /tmp کار کن و
+  شاهدت را در Chat2DB نگه دار.
 
 ۱) ترتیب خواندن (با سقف)
 - اول: docs/mp-inv-redo/HANDOFF/00-START-HERE/START.md   ← ۴ دقیقه
@@ -161,12 +174,13 @@ STATE قبل از پایان نوبت باید commit و push شود.
   BLOCKED: <IDs + یک خط>
   PUSHED: <sha> روی <BRANCH>     ← خالی = کار تمام نشده
 
-۱۶) پنج قانونی که هرگز نقض نمی‌شوند
+۱۶) شش قانونی که هرگز نقض نمی‌شوند
   ۱  PUSH-OR-IT-DIDN'T-HAPPEN
-  ۲  claimed_sha == tested_sha، وگرنه NOT_RUN
-  ۳  هر چرخه یک تغییر کد یا تست
-  ۴  «ابزار نیست» دلیل نیست — خطای دقیق بنویس
-  ۵  توقف فقط در پنج حالت
+  ۲  FETCH-ALL-BEFORE-ANY-CLAIM — git ls-remote، نه git branch -r
+  ۳  claimed_sha == tested_sha، وگرنه NOT_RUN
+  ۴  هر چرخه یک تغییر کد یا تست
+  ۵  «ابزار نیست» دلیل نیست — خطای دقیق بنویس
+  ۶  توقف فقط در پنج حالت
 
 شروع: همین حالا بند ۱ را انجام بده، STATE را بخوان، اولین آیتم را انتخاب کن و
 بدون پرسیدن سؤال، چرخه را تا شرایط توقف بند ۱۴ ادامه بده.

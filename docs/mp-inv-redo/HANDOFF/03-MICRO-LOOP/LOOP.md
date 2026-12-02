@@ -28,12 +28,24 @@
 cd /tmp/mp/mp-app/studio
 git status --short --branch
 git rev-parse HEAD
-git fetch origin
+
+# ⚠️⚠️ قبل از هر چیز: آیا fetch واقعاً شاخه را می‌آورد؟
+git config --get remote.origin.fetch
+#   اگر +refs/heads/main:... بود ← فقط main!
+#   → git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+
+git fetch origin --prune
+git ls-remote origin --heads              # حقیقت ریموت
 git rev-parse origin/arena/3c08bfbd-mp
 
 # اگر local HEAD ≠ remote HEAD:
 #   → اول همین را حل کن، هیچ کار جدیدی شروع نکن
 ```
+
+> 🚨 **تلهٔ واقعی (۲۰۲۶-۱۲-۰۲):**
+> `remote.origin.fetch` فقط `main` بود. من ۵ نوبت روی `origin/arena/3c08bfbd-mp`
+> کار کردم در حالی که **هرگز fetch نشده بود**. `git branch -r` دروغ می‌گفت.
+> **همیشه `git ls-remote` بزن — آن از ریموت واقعی می‌خواند، نه از کش.**
 
 **خروجی را در شاهد بنویس.**
 

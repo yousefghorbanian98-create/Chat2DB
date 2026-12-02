@@ -69,13 +69,28 @@ README.md             69 خط   ← نمای کلی
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🔑 پنج قانون
+🔑 شش قانون
 
   ۱  PUSH-OR-IT-DIDN'T-HAPPEN
-  ۲  claimed_sha == tested_sha، وگرنه NOT_RUN
-  ۳  هر چرخه یک تغییر کد یا تست
-  ۴  «ابزار نیست» دلیل نیست — خطای دقیق بنویس
-  ۵  توقف فقط در پنج حالت
+  ۲  FETCH-ALL: git ls-remote → نه git branch -r
+  ۳  claimed_sha == tested_sha، وگرنه NOT_RUN
+  ۴  هر چرخه یک تغییر کد یا تست
+  ۵  «ابزار نیست» دلیل نیست — خطای دقیق بنویس
+  ۶  توقف فقط در پنج حالت
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔀 دو تبار — مهم
+
+  merge-base:  24b4442
+  LOCAL:       557937f  (+2040 خط: muscle-map، OTP، palette، 271 تست)
+  REMOTE:      c98446a  (+949 خط: MASTER-HANDOFF، sandbox، cross-spawn 7.1.2)
+  فایل مشترک:  ۰
+  merge تست:   ✅ تمیز · tsc 0 · eslint 0/0 · 598 تست pass
+
+  اسکریپت:    docs/mp-inv-redo/MERGE-SCRIPT.sh
+  سند:        docs/mp-inv-redo/LINEAGE-BRIDGE.md
+  patch:      docs/mp-inv-redo/lineage-A.patch  (205KB، 16 فایل)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

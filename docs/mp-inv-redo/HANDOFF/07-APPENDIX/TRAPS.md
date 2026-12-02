@@ -282,6 +282,71 @@ tar czf ~/mp-backup-$(date +%Y%m%d-%H%M).tar.gz /tmp/mp/mp-app/
 
 ---
 
+## ۱۳. 🚨 `remote.origin.fetch` فقط `main` بود
+
+### چه شد
+
+```bash
+$ git config --get remote.origin.fetch
++refs/heads/main:refs/remotes/origin/main
+                    ^^^^  فقط main!
+```
+
+**نتیجه:** `git fetch origin` **هرگز** `arena/3c08bfbd-mp` را نمی‌آورد.
+`git branch -r` فقط `origin/main` را نشان می‌داد.
+
+من **۵ نوبت** روی `origin/arena/3c08bfbd-mp` کار کردم و نتیجه گرفتم «شاخه وجود ندارد».
+
+**واقعیت:** شاخه وجود داشت، `c98446a` بود، و **۳ کامیت** داشت که من نداشتم —
+از جمله فیکس امنیتی `cross-spawn 7.0.6 → 7.1.2` (critical advisory).
+
+### چطور تشخیص بدهم
+
+```bash
+# ۱. همیشه این را چک کن
+git config --get remote.origin.fetch
+#    باید: +refs/heads/*:refs/remotes/origin/*
+#    اگر:   +refs/heads/main:refs/remotes/origin/main   ← مشکل
+
+# ۲. حقیقت ریموت را از ریموت بخوان، نه از کش
+git ls-remote origin --heads
+#    این با شبکه حرف می‌زند، نه با .git/refs
+
+# ۳. مقایسه کن
+git branch -r        # کش محلی — ممکن است ناقص
+git ls-remote origin --heads   # حقیقت
+```
+
+### اصلاح
+
+```bash
+git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+git fetch origin --prune
+# → [new branch] arena/3c08bfbd-mp -> origin/arena/3c08bfbd-mp
+# → [new branch] arena/5e0f64cf-mp -> origin/arena/5e0f64cf-mp
+# → [new branch] arena/cfb2687f-mp -> origin/arena/cfb2687f-mp
+```
+
+### هزینه
+
+```
+۵ نوبت کار اشتباه
+ادعای «شاخه نیست» که غلط بود
+ادعای «push 403» که ناقص بود (تبار B نوشته بود، من نه)
+```
+
+### قانون
+
+> **قبل از هر ادعا دربارهٔ «شاخه / کامیت / فایل روی ریموت»:**
+> ```bash
+> git config --get remote.origin.fetch
+> git fetch origin --prune
+> git ls-remote origin --heads
+> ```
+> **`git branch -r` دروغ می‌گوید اگر fetch محدود باشد.**
+
+---
+
 ## 📊 خلاصه
 
 | # | تله | هزینه |
@@ -298,6 +363,7 @@ tar czf ~/mp-backup-$(date +%Y%m%d-%H%M).tar.gz /tmp/mp/mp-app/
 | ۱۰ | `hint` جعلی | باگ در محصول |
 | ۱۱ | `git add -A` | فایل ناخواسته |
 | ۱۲ | `/tmp` | از دست رفتن کار |
+| ۱۳ | `fetch` فقط `main` | **۵ نوبت کار اشتباه** |
 
 ---
 

@@ -11,7 +11,8 @@
 
 | # | ID | وضعیت | شاهد | اقدام بعدی دقیق | blocked_by |
 |---|---|---|---|---|---|
-| 1 | **B-1** | 🔴 BLOCKED | `git push origin arena/3c08bfbd-mp` → 403 | مالک PAT با scope `repo` بدهد | محیط |
+| 1 | **B-1** | 🔴 BLOCKED | `git push --dry-run` → 403 · `gh api git/blobs POST` → 403 | **مالک باید merge کند** — `MERGE-SCRIPT.sh` | محیط |
+| 0 | **L-1** | 🔴 BLOCKED | دو تبار جدا: local `557937f` · remote `c98446a` | `bash docs/mp-inv-redo/MERGE-SCRIPT.sh` | B-1 |
 | 2 | **P0-1** | TODO | — | `hint: \`G ${i+1}\`` را از `AuditMuscleMap.tsx:64` حذف کن | — |
 | 3 | **P0-2** | TODO | — | `MuscleMap.tsx:258` → `toLocaleString("fa-IR")` | — |
 | 4 | **P0-3** | TODO | — | کامنت «عمداً» کنار `fontVariantNumeric` در `OtpInput.tsx:172` | — |
@@ -103,11 +104,32 @@ NEXT: P0-1
 
 ---
 
+## 🔀 دو تبار — وضعیت
+
+```
+merge-base:  24b4442
+LOCAL:       557937f   +2,040 خط  (muscle-map ۵ فایل، ۲۷۱ تست)
+REMOTE:      c98446a   +949  خط   (MASTER-HANDOFF ۲۹۸، sandbox ۸ فایل، cross-spawn 7.1.2)
+فایل مشترک:  ۰
+merge تست:   ✅ تمیز · ۰ تداخل · tsc 0 · eslint 0/0 · 598 pass
+```
+
+| لازم | کجا |
+|---|---|
+| patch تبار A | `docs/mp-inv-redo/lineage-A.patch` (205KB، ۱۶ فایل) |
+| اسکریپت ادغام | `docs/mp-inv-redo/MERGE-SCRIPT.sh` |
+| سند کامل | `docs/mp-inv-redo/LINEAGE-BRIDGE.md` |
+
+**⚠️ F-1 (ادعای تبار B) تأیید نشد:** `mp.db` من ۰ عضو دارد؛ نه ۱۲ نه ۱۴. → `UNKNOWN`
+
+---
+
 ## ⛔ بلاکرهای فعال
 
 | ID | بلاکر | نوع | راه‌حل | مالک؟ |
 |---|---|---|---|---|
-| B-1 | push به MP → 403 | محیط | PAT با scope `repo` | **بله** |
+| **B-1** | push به MP → 403 (نه git نه gh api) | محیط | **MERGE-SCRIPT.sh** | **بله** |
+| **L-1** | دو تبار جدا از `24b4442` | ساختاری | merge (تست‌شده) | **بله** |
 | P1-1 | CSP نیاز به اجرا در Electron | `STAGING_REQUIRED` | `npm run electron` | بله |
 | P7-6 | رنگ برند قابل تغییر؟ | `OWNER_DECISION` | تصمیم مالک | **بله** |
 | P8-4 | showcase در MP؟ | `OWNER_DECISION` | تصمیم مالک | **بله** |
