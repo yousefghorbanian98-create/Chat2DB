@@ -123,3 +123,32 @@ export function unmappedMpMuscles(figureKey: FigureKey, allMpMuscles: string[]):
   const covered = new Set(interactiveSlugs(figureKey).map((s) => FIGURE_SLUG_TO_MUSCLE[figureKey][s]));
   return allMpMuscles.filter((m) => !covered.has(m));
 }
+
+/**
+ * نام فارسی گروه‌های عضلانی — همان کلیدهایی که بک‌اند MP می‌فرستد.
+ *
+ * چرا اینجا و نه در صفحه: کامپوننت MuscleMap باید خودش فارسی حرف بزند.
+ * اگر لیبل فارسی در صفحه تعریف شود، هر مصرف‌کنندهٔ دیگری `chest` انگلیسی
+ * می‌بیند. این باگ با اسکرین‌شات واقعی گرفته شد، نه با تست.
+ */
+export const MUSCLE_LABELS_FA: Readonly<Record<string, string>> = {
+  chest: "سینه",
+  lats: "زیربغل",
+  shoulders: "سرشانه",
+  biceps: "جلوبازو",
+  triceps: "پشت‌بازو",
+  quadriceps: "چهارسر",
+  hamstrings: "همسترینگ",
+  glutes: "سرینی",
+  calves: "ساق",
+  core: "مرکز",
+  traps: "کول",
+  forearms: "ساعد",
+  adductors: "نزدیک‌کننده",
+  obliques: "مورب",
+};
+
+/** نام نمایشی یک عضله — فارسی اگر شناخته شود، وگرنه همان کلید خام. */
+export function muscleLabelFa(muscle: string): string {
+  return MUSCLE_LABELS_FA[muscle] ?? muscle;
+}

@@ -136,12 +136,21 @@ export function CommandPalette({ open, onClose, items, shortcut = true }: Comman
   }, [shortcut]);
 
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActive(0);
-      setRecent(loadRecent());
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
+    if (!open) return undefined;
+    setQuery("");
+    setActive(0);
+    setRecent(loadRecent());
+    /*
+     * فوکوس با تأخیر — باگ واقعی که فقط در مرورگر دیده شد:
+     * antd Modal با destroyOnHidden محتوای خود را بعد از یک tick می‌سازد.
+     * requestAnimationFrame در همان فریم اول اجرا می‌شد و ref هنوز null بود؛
+     * نتیجه: تایپ کاربر به body می‌رفت و جستجو هیچ‌وقت فیلتر نمی‌کرد،
+     * در حالی که تست jsdom پاس می‌شد (چون RTL بلافاصله mount می‌کند).
+     */
+    const timers = [0, 60, 160].map((ms) =>
+      window.setTimeout(() => inputRef.current?.focus(), ms),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, [open]);
 
   const filtered = useMemo(() => {

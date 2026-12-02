@@ -118,3 +118,32 @@ describe("یکپارچگی دادهٔ هندسی", () => {
     }
   });
 });
+
+describe("برچسب فارسی — باگ واقعی از اسکرین‌شات", () => {
+  it("همهٔ ۱۴ عضلهٔ MP نام فارسی دارند", async () => {
+    const { MUSCLE_LABELS_FA } = await import("../src/components/muscle-map/muscleMapping");
+    const mpMuscles = [
+      "chest", "lats", "shoulders", "biceps", "triceps", "quadriceps",
+      "hamstrings", "glutes", "calves", "core", "traps", "forearms",
+      "adductors", "obliques",
+    ];
+    for (const m of mpMuscles) {
+      expect(MUSCLE_LABELS_FA[m], `«${m}» باید نام فارسی داشته باشد`).toBeTruthy();
+    }
+  });
+
+  it("muscleLabelFa برای کلید ناشناخته، خود کلید را برمی‌گرداند", async () => {
+    const { muscleLabelFa } = await import("../src/components/muscle-map/muscleMapping");
+    expect(muscleLabelFa("chest")).toBe("سینه");
+    expect(muscleLabelFa("unknown_muscle")).toBe("unknown_muscle");
+  });
+
+  it("هیچ نام فارسی خالی یا لاتین نیست", async () => {
+    const { MUSCLE_LABELS_FA } = await import("../src/components/muscle-map/muscleMapping");
+    for (const [key, fa] of Object.entries(MUSCLE_LABELS_FA)) {
+      expect(fa.length).toBeGreaterThan(0);
+      // باید حرف فارسی داشته باشد
+      expect(fa, `«${key}» → «${fa}» باید فارسی باشد`).toMatch(/[\u0600-\u06FF]/);
+    }
+  });
+});

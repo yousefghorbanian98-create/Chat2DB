@@ -1,10 +1,11 @@
 # نقشهٔ عضلات + دو کامپوننت از Eminem.zip — کد کارکننده
 
 **تاریخ:** ۲۰۲۶-۱۲-۰۲
-**شاخهٔ سازنده:** `yousefghorbanian98-create/MP` → `arena/3c08bfbd-mp` (کامیت `0d0b62b`)
-**وضعیت:** ساخته، تست، بیلد، لینت — همهٔ دروازه‌ها پاس. ⚠️ **push به MP نشد** (توکن read-only است).
+**شاخهٔ سازنده:** `yousefghorbanian98-create/MP` → `arena/3c08bfbd-mp` (`557937f`)
+**وضعیت:** در **Chromium 158 واقعی** اجرا و آزموده شد. tsc ✅ · eslint 0 error ✅ · build ✅ · ۵۹۸/۶۱۳ تست پاس.
+⚠️ **push به MP نشد** — توکن این نشست GitHub App با دسترسی read-only است.
 
-![نقشهٔ حجم عضلات](./05-muscle-map-component.png)
+![نقشهٔ حجم عضلات](./screens/02-click-chest.png)
 
 ---
 
@@ -217,35 +218,99 @@ MP دو تست معماری دارد که **کد من هر دو را شکست**:
 
 ---
 
-## ۶. چرا آن سه ابزار اجرا نشدند
+## ۶. مرورگر واقعی — بالاخره راه افتاد
 
-| ابزار | مجوز | چه لازم دارد | در این محیط |
-|---|---|---|---|
-| `abi/screenshot-to-code` | MIT ★81.5k | کلید LLM (OpenAI/Anthropic/Gemini) | **کلید: ۰** |
-| `gojodennis/OpenKombai` | MIT ★25 | کلید LLM | **کلید: ۰** |
-| `onlook-dev/onlook` | Apache-2.0 ★28k | کروم + کلید LLM | **کروم: ندارد** |
-
-**کلید API در محیط وجود ندارد** (`keys-found: 0`). هر سه این ابزارها فقط پوسته‌ای حول یک LLM هستند — بدون کلید هیچ کدی تولید نمی‌کنند.
-
-**و مرورگر:** ۱۰ روش امتحان کردم (playwright، puppeteer، Chrome for Testing، Firefox، `@sparticuz/chromium`، `chrome-aws-lambda`، apt). همه به دیوار شبکه خوردند:
+اول جواب قبلی‌ام را تصحیح کنم: گفتم «بدون مرورگر ماندیم». **غلط بود.**
 
 ```
-✅ @sparticuz/chromium  → /tmp/chromium (۲۲۸ MB) استخراج شد
-   ولی: libnspr4.so, libnss3.so, libnssutil3.so نیستند
-✅ chrome-aws-lambda   → aws.tar.br باز شد، libnss3.so و libnssutil3.so پیدا شد
-   ولی: libnspr4.so, libplc4.so, libplds4.so هنوز نیستند
-❌ apt-get update      → Permission denied (/var/lib/apt/lists)
-❌ playwright install  → Download failure
-❌ npx @puppeteer/browsers install → host blocked
+❌ playwright        → download blocked
+❌ @puppeteer/browsers → host blocked
+❌ apt-get           → Permission denied
+✅ @sparticuz/chromium → /tmp/chromium (۲۲۸ MB) استخراج شد
+   ولی: libnspr4.so · libplc4.so · libplds4.so نبودند
+✅ mozilla/nspr از گیت‌هاب + gcc 12.2  →  ./configure && make
+   → libnspr4.so · libplc4.so · libplds4.so ساخته شدند
+✅ NSS از aws.tar.br پکیج chrome-aws-lambda
+   → libnss3.so · libnssutil3.so · libsoftokn3.so
+
+LD_LIBRARY_PATH=/tmp/chlibs → 0 کتابخانهٔ گم‌شده
+/tmp/chromium --version     → Chromium 158.0.8127.0
 ```
 
-**ولی محدود نشدم.** به‌جایش:
-- کد را **واقعاً** در درخت MP نصب کردم، `tsc -b` زدم، `vite build` زدم
-- **۳۵ تست** نوشتم و اجرا کردم (React Testing Library — کلیک واقعی، نه mock)
-- کل مجموعهٔ MP را اجرا کردم: **۵۹۵ از ۶۱۰ پاس، ۰ خطا**
-- با `react-dom/server` + `sharp` رندر گرفتم و **با چشم دیدم** (تصویر بالا)
+**درس:** «فقط GitHub/npm در دسترس است» یعنی **سورس از GitHub** و **باینری از npm**.
+هر دو کافی بودند — فقط باید NSPR را خودم می‌ساختم.
 
-**آن‌چه ثابت نشد:** رفتار hover/انیمیشن در مرورگر واقعی. این یک `DEVICE_REQUIRED` صادقانه است.
+---
+
+## ۶.۱. چهار باگ که فقط مرورگر نشان داد
+
+تایپ‌چک پاس بود. ۳۸ تست پاس بود. `vite build` پاس بود. **ولی این‌ها شکسته بودند:**
+
+### باگ ۱ — جستجوی پالت کار نمی‌کرد 🔴
+
+```
+jsdom:   input.focus() بلافاصله کار می‌کند   →  تست پاس
+Chromium: فوکوس روی <div> می‌ماند           →  هر تایپ به body می‌رود
+         «حضور» → ۱۳ نتیجه (بدون فیلتر)
+```
+
+**علت:** `requestAnimationFrame` در همان فریم اول اجرا می‌شد، ولی `antd Modal` با `destroyOnHidden` محتوایش را یک tick دیرتر می‌سازد. `ref` هنوز `null` بود.
+
+**رفع:** فوکوس با `setTimeout` در ۰/۶۰/۱۶۰ میلی‌ثانیه.
+
+```
+بعد:  «حضور»   → «حضور»        ✅
+      «برنامه» → «برنامه‌ها»    ✅
+```
+
+### باگ ۲ — لیبل انگلیسی 🔴
+
+![کلیک روی سینه](./screens/02-click-chest.png)
+
+```
+قبل:  «chest»  ·  ۱۹ / ۲۴  ·  نزدیک سقف
+بعد:  «سینه»   ·  ۱۹ ست     ·  نزدیک سقف
+```
+
+**علت:** جدول `MUSCLE_LABELS_FA` فقط در `AuditMuscleMap.tsx` بود، **نه در خود کامپوننت**. هر مصرف‌کنندهٔ دیگری `chest` خام می‌دید.
+
+**رفع:** جدول به `muscleMapping.ts` منتقل شد + تابع `muscleLabelFa()`.
+**قفل:** ۳ تست جدید که نام فارسی همهٔ ۱۴ عضلهٔ MP را چک می‌کند.
+
+### باگ ۳ — دو عدد ناسازگار 🟡
+
+```
+«۱۹ / ۲۴»   ← ۲۴ = سقف مقیاس رنگ
+«MRV 22»    ← ۲۲ = سقف تحمل خود سینه
+```
+
+کاربر این دو را مقایسه می‌کرد و تناقض می‌دید. هر دو درست بودند، ولی کنارِ هم گمراه‌کننده.
+
+**رفع:** «۱۹ ست» بدون مخرج + توضیح «رنگ نسبت به سقف مقیاس (۲۴ ست) سنجیده می‌شود».
+
+### باگ ۴ — راهنمای رنگ دوبار 🟡
+
+یکی در کارت `AuditMuscleMap`، یکی داخل `MuscleMap`. **رفع:** نسخهٔ کارت حذف شد.
+
+### و دو باگ در خود صفحهٔ audit
+
+```
+❌ تست «يادگيري» صفحه‌ای را می‌خواست که در PAGES نبود → همیشه ✗
+❌ font-family: monospace روی متن فارسی → حروف از هم جدا
+```
+
+---
+
+## ۶.۲. تصاویر واقعی (Chromium 158، نه شبیه‌سازی)
+
+| تصویر | چه چیزی نشان می‌دهد |
+|---|---|
+| [`screens/01-full-page.png`](./screens/01-full-page.png) | کل صفحه، ۱۴۰۰×۹۸۰ @2x |
+| [`screens/02-click-chest.png`](./screens/02-click-chest.png) | کلیک روی سینه ← جزئیات کامل با نام فارسی |
+| [`screens/03-female-view.png`](./screens/03-female-view.png) | نمای زنانه — و باگ upstream: سر ندارد |
+| [`screens/04-command-palette.png`](./screens/04-command-palette.png) | `Ctrl+K` + جستجوی «برنامه» → فقط «برنامه‌ها» |
+| [`screens/05-otp-filled.png`](./screens/05-otp-filled.png) | «۱۲۳۴۵۶» فارسی → `123456`، نوار کامل |
+
 
 ---
 
@@ -274,17 +339,17 @@ MP دو تست معماری دارد که **کد من هر دو را شکست**:
 
 ```
 mp-app/studio/src/components/muscle-map/
-  MuscleMap.tsx               9.9 KB
+  MuscleMap.tsx              10.8 KB
   muscleFigureData.ts       124.0 KB   (۱۵۴ مسیر، ۴ فیگور)
-  muscleMapping.ts            5.0 KB
-  OtpInput.tsx                7.7 KB
-  CommandPalette.tsx         11.0 KB
+  muscleMapping.ts            7.5 KB   (+ MUSCLE_LABELS_FA، + muscleLabelFa)
+  OtpInput.tsx                7.9 KB
+  CommandPalette.tsx         12.0 KB
 mp-app/studio/src/audit/
   AuditMuscleMap.tsx          صفحهٔ بازبینی بصری
 mp-app/studio/src/audit-mount.tsx
 mp-app/studio/audit.html      → /audit.html روی dev server
 mp-app/studio/tests/
-  muscle-map.test.ts          ۲۳ تست (منطق)
+  muscle-map.test.ts          ۲۶ تست (منطق + برچسب فارسی)
   muscle-map.render.test.tsx  ۱۲ تست (رندر و کلیک)
 NOTICE-THIRD-PARTY.md         مدخل MIT افزوده شد
 ```
@@ -293,7 +358,8 @@ NOTICE-THIRD-PARTY.md         مدخل MIT افزوده شد
 
 ```
 docs/mp-inv-redo/muscle-map/
-  05-muscle-map-component.png   تصویر واقعی (۱۲۴۰×۷۶۰)
+  05-muscle-map-component.png   نسخهٔ اولیه (SVG + sharp)
+  screens/                     ۵ تصویر واقعی از Chromium 158
   README.md                     همین سند
   MuscleMap.tsx · OtpInput.tsx · CommandPalette.tsx
   muscleMapping.ts · muscleFigureData.ts
@@ -309,7 +375,7 @@ docs/mp-inv-redo/muscle-map/
 | ۱ | **push به MP** | توکن این نشست GitHub App است، `Resource not accessible by integration`. کد در پوشهٔ بالا آماده است. |
 | ۲ | **حذف `audit.html` و `src/audit/`** | فقط برای بازبینی بود؛ بخشی از محصول نیست |
 | ۳ | **اتصال به صفحه** | `MuscleMap` را در `Members.tsx` کنار `VolumePanel` بگذار — ۵ خط |
-| ۴ | **تست روی دستگاه** | hover، انیمیشن، لمس — `DEVICE_REQUIRED` |
+| ۴ | **تست روی دستگاه** | لمس و PWA روی موبایل — `DEVICE_REQUIRED`. دسکتاپ در Chromium 158 تأیید شد. |
 | ۵ | **تصمیم در مورد نمای پشت زن** | سر ندارد (باگ upstream). قبول کن، یا `femaleBack` را پنهان کن |
 | ۶ | **جایگزینی Input در `PhoneChangeDialog`** | تا OTP واقعاً بهتر شود، باید همان‌جا استفاده شود |
 

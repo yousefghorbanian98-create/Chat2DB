@@ -20,7 +20,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { Tooltip } from "antd";
 import { MUSCLE_FIGURES, type FigureKey } from "./muscleFigureData";
-import { muscleFor, interactiveSlugs } from "./muscleMapping";
+import { muscleFor, interactiveSlugs, muscleLabelFa } from "./muscleMapping";
 
 export interface VolumeDatum {
   /** نام عضله، دقیقاً همان `muscle` در VolumeMuscleRow */
@@ -249,9 +249,14 @@ export const MuscleMap = memo(function MuscleMap({
       >
         {hoveredInfo ? (
           <>
-            <b style={{ color: "#F3F6F8" }}>{hoveredInfo.muscle}</b>
-            <span dir="ltr" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {hoveredInfo.sets ?? "—"} / {max}
+            <b style={{ color: "#F3F6F8" }}>{muscleLabelFa(hoveredInfo.muscle)}</b>
+            {/*
+              باگ واقعی: پیش‌تر «۱۹ / ۲۴» نوشته می‌شد و کاربر آن را با MRV خودِ
+              سینه (۲۲) مقایسه می‌کرد و دو عدد ناسازگار می‌دید. ۲۴ سقف *مقیاس
+              رنگ* است، نه سقف تحمل این عضله. حالا هر دو صریح‌اند.
+            */}
+            <span style={{ fontVariantNumeric: "tabular-nums" }}>
+              {hoveredInfo.sets ?? "—"} ست
             </span>
             <span
               style={{
@@ -265,7 +270,9 @@ export const MuscleMap = memo(function MuscleMap({
             <span style={{ fontSize: 11 }}>{TONE_LABEL[hoveredInfo.tone]}</span>
           </>
         ) : (
-          <span>روی هر عضله برو تا حجم هفتگی‌اش را ببینی</span>
+          <span>
+            روی هر عضله برو تا حجم هفتگی‌اش را ببینی — رنگ نسبت به سقف مقیاس ({max} ست) سنجیده می‌شود
+          </span>
         )}
       </div>
 
