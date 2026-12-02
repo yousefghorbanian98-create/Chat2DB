@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>نمایش کامپوننت‌ها | نوا</title>
+
+  <link rel="preload" href="assets/fonts/vazirmatn/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/app.css">
+
+  <script>
+    /* تم تیره ثابت — چون MP تیره است */
+    document.documentElement.classList.add('dark');
+  </script>
+
+  <style>
+    /* فقط چیزهایی که در app.css نیست — وگرنه از خودش استفاده می‌کنیم */
+    .showcase-grid { display: grid; gap: 1.25rem; }
+    .swatch { height: 44px; border-radius: 10px; border: 1px solid hsl(var(--border)); }
+    .demo-label {
+      font-size: 11px; letter-spacing: .02em; color: hsl(var(--muted-foreground));
+      margin-bottom: .375rem; display: block;
+    }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      direction: ltr; text-align: left; background: hsl(var(--muted) / .55);
+      border-radius: 8px; padding: .5rem .625rem; display: block;
+      overflow-x: auto; white-space: pre; color: hsl(var(--foreground));
+    }
+  </style>
+</head>
+
+<body class="min-h-dvh" data-page="dashboard">
+  <div class="app-main min-h-dvh">
+    <main id="main" class="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6 lg:p-8">
+
+      <!-- ══════════ سرصفحه ══════════ -->
+      <section class="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="flex items-center gap-2 text-sm text-muted-foreground">
+            <i data-icon="package" class="size-4"></i>
+            <span>از <code class="text-xs">Eminem.zip</code> · <code class="text-xs">u_Archive (2)</code> · ۱۱ کامپوننت</span>
+          </p>
+          <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            نمایش <span class="text-gradient">کامپوننت‌های نوا</span>
+          </h1>
+          <p class="mt-1.5 text-sm text-muted-foreground">
+            هیچ‌کدام از صفر نوشته نشده — همه از <code class="text-xs">assets/js/components/*.js</code> خودِ زیپ فراخوانی می‌شوند.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn btn-outline" data-ripple data-open-palette>
+            <i data-icon="search" class="size-4"></i>پالت فرمان
+          </button>
+          <button type="button" class="btn btn-primary" data-ripple data-demo-toast>
+            <i data-icon="bell" class="size-4"></i>تست Toast
+          </button>
+        </div>
+      </section>
+
+      <!-- ══════════ ۱) پالت ══════════ -->
+      <section class="card reveal p-5">
+        <header class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">۱) پالت — <code class="text-xs text-muted-foreground">app.css :root / .dark</code></h2>
+            <p class="mt-1 text-xs text-muted-foreground">همهٔ رنگ‌ها HSL هستند؛ کلاس‌های Tailwind مثل <code>bg-primary/10</code> همین‌ها را می‌خوانند.</p>
+          </div>
+          <span class="badge badge-primary">۱۳ توکن</span>
+        </header>
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" id="swatches"></div>
+      </section>
+
+      <!-- ══════════ ۲) دکمه‌ها ══════════ -->
+      <section class="card reveal p-5">
+        <h2 class="text-base font-bold">۲) دکمه‌ها — <code class="text-xs text-muted-foreground">.btn</code> · ۴ گونه</h2>
+        <p class="mt-1 mb-4 text-xs text-muted-foreground">همه <code>data-ripple</code> دارند — یعنی افکت موج از <code>effects.js</code> می‌آید، نه CSS.</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="btn btn-primary" data-ripple>اصلی</button>
+          <button type="button" class="btn btn-outline" data-ripple>خط‌دار</button>
+          <button type="button" class="btn btn-ghost" data-ripple>شبح</button>
+          <button type="button" class="btn btn-danger" data-ripple>خطر</button>
+          <button type="button" class="btn btn-primary" disabled>غیرفعال</button>
+          <button type="button" class="btn-icon size-10" data-ripple aria-label="تنظیمات"><i data-icon="settings" class="size-4"></i></button>
+        </div>
+        <code class="code mt-4">&lt;button class="btn btn-primary" data-ripple&gt;اصلی&lt;/button&gt;</code>
+      </section>
+
+      <!-- ══════════ ۳) فرم ══════════ -->
+      <section class="card reveal p-5">
+        <h2 class="text-base font-bold">۳) فرم — <code class="text-xs text-muted-foreground">.input</code> · <code class="text-xs text-muted-foreground">.chip</code></h2>
+        <p class="mt-1 mb-4 text-xs text-muted-foreground">چیپ‌ها تک‌انتخابی‌اند و از <code>ui.chips()</code> می‌آیند.</p>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="demo-label" for="demo-email">ایمیل</label>
+            <input id="demo-email" class="input" type="email" placeholder="you@example.com" dir="ltr">
+            <label class="demo-label mt-4" for="demo-pass">رمز عبور</label>
+            <input id="demo-pass" class="input" type="password" placeholder="••••••••" dir="ltr">
+          </div>
+          <div>
+            <span class="demo-label">فیلتر (چیپ)</span>
+            <div class="flex flex-wrap gap-2" data-chips data-chip-group="demo">
+              <button type="button" class="chip" data-value="all" aria-pressed="true">همه</button>
+              <button type="button" class="chip" data-value="active">فعال</button>
+              <button type="button" class="chip" data-value="vip">ویژه</button>
+              <button type="button" class="chip" data-value="inactive">غیرفعال</button>
+            </div>
+            <span class="demo-label mt-4">سگمنت</span>
+            <div class="segmented" role="tablist" data-segmented>
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" role="tab" data-value="week" aria-selected="true">هفته</button>
+              <button type="button" role="tab" data-value="month" aria-selected="false">ماه</button>
+              <button type="button" role="tab" data-value="year" aria-selected="false">سال</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ ۴) تب‌ها ══════════ -->
+      <section class="card reveal p-5">
+        <h2 class="text-base font-bold">۴) تب — <code class="text-xs text-muted-foreground">ui.tabs()</code></h2>
+        <p class="mt-1 mb-4 text-xs text-muted-foreground">نشانگر <code>.tab-ink</code> با <code>offsetWidth</code> واقعی حرکت می‌کند — اندازه‌گیری DOM، نه عدد ثابت.</p>
+        <div class="tabs" data-tabs>
+          <div role="tablist" class="flex" aria-label="نمونهٔ تب">
+            <button role="tab" aria-selected="true" data-tab="a">خلاصه</button>
+            <button role="tab" aria-selected="false" data-tab="b">جزئیات</button>
+            <button role="tab" aria-selected="false" data-tab="c">تاریخچه</button>
+          </div>
+          <div role="tabpanel" data-panel="a" class="pt-4 text-sm text-muted-foreground">محتوای تب خلاصه.</div>
+          <div role="tabpanel" data-panel="b" class="hidden pt-4 text-sm text-muted-foreground">محتوای تب جزئیات.</div>
+          <div role="tabpanel" data-panel="c" class="hidden pt-4 text-sm text-muted-foreground">محتوای تب تاریخچه.</div>
+        </div>
+      </section>
+
+      <!-- ══════════ ۵) نمودارها ══════════ -->
+      <section class="grid gap-5 lg:grid-cols-3">
+        <article class="card reveal p-5 lg:col-span-2">
+          <h2 class="text-base font-bold">۵) نمودار ناحیه — <code class="text-xs text-muted-foreground">charts.areaChart()</code></h2>
+          <p class="mt-1 mb-2 text-xs text-muted-foreground">SVG خالص، بدون کتابخانه. با <code>play()</code> انیمیشن شروع می‌شود.</p>
+          <div class="relative mt-4 h-80" data-chart="area"></div>
+        </article>
+        <article class="card reveal flex flex-col p-5">
+          <h2 class="text-base font-bold">دونات</h2>
+          <div class="relative mx-auto my-4 aspect-square w-full max-w-[200px]" data-chart="donut"></div>
+          <p class="mt-auto text-center text-xs text-muted-foreground">hover → برجسته</p>
+        </article>
+      </section>
+
+      <section class="grid gap-5 lg:grid-cols-3">
+        <article class="card reveal p-5">
+          <h2 class="text-base font-bold">میله</h2>
+          <div class="relative mt-4 h-60" data-chart="bar"></div>
+        </article>
+        <article class="card reveal p-5">
+          <h2 class="text-base font-bold">گیج</h2>
+          <div class="relative mx-auto mt-2 w-full max-w-[220px]" data-chart="gauge"></div>
+        </article>
+        <article class="card reveal p-5">
+          <h2 class="text-base font-bold">اسپارک‌لاین</h2>
+          <p class="mt-1 text-xs text-muted-foreground">کوچک، داخل کارت</p>
+          <div class="relative mt-4 h-28" data-chart="spark"></div>
+        </article>
+      </section>
+
+      <!-- ══════════ ۶) جدول داده ══════════ -->
+      <section class="card reveal overflow-hidden" data-table-card>
+        <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-bold">۶) جدول داده — <code class="text-xs text-muted-foreground">Nava.dataTable()</code></h2>
+            <p class="mt-1 text-xs text-muted-foreground">جستجو، مرتب‌سازی، صفحه‌بندی، انتخاب گروهی — همه از <code>data-table.js</code></p>
+          </div>
+          <div class="relative">
+            <input class="input pe-9" type="search" placeholder="جستجوی مشتری…" data-search aria-label="جستجو">
+            <i data-icon="search" class="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"></i>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead><tr data-head></tr></thead>
+            <tbody data-tbody></tbody>
+          </table>
+        </div>
+
+        <div class="hidden flex-col items-center gap-3 py-16 text-center" data-empty>
+          <i data-icon="inbox" class="size-10 text-muted-foreground"></i>
+          <p class="text-sm font-medium">نتیجه‌ای پیدا نشد</p>
+          <p class="text-xs text-muted-foreground">عبارت جستجو را تغییر دهید.</p>
+        </div>
+
+        <div class="flex flex-col items-center justify-between gap-3 border-t p-4 sm:flex-row">
+          <p class="text-xs text-muted-foreground" data-info></p>
+          <div class="flex items-center gap-1" data-pager></div>
+        </div>
+      </section>
+
+      <!-- ══════════ ۷) مودال / کشو / Toast ══════════ -->
+      <section class="card reveal p-5">
+        <h2 class="text-base font-bold">۷) لایه‌ها — <code class="text-xs text-muted-foreground">ui.overlay()</code> · <code class="text-xs text-muted-foreground">toast</code></h2>
+        <p class="mt-1 mb-4 text-xs text-muted-foreground">فوکوس روی مودال قفل می‌شود و با <kbd class="kbd">Esc</kbd> بسته می‌شود.</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" class="btn btn-outline" data-ripple data-open-modal>باز کردن مودال</button>
+          <button type="button" class="btn btn-outline" data-ripple data-open-drawer>باز کردن کشو</button>
+          <button type="button" class="btn btn-ghost" data-ripple data-toast-ok>Toast موفق</button>
+          <button type="button" class="btn btn-ghost" data-ripple data-toast-err>Toast خطا</button>
+        </div>
+      </section>
+
+      <!-- ══════════ ۸) افکت‌ها ══════════ -->
+      <section class="card reveal p-5">
+        <h2 class="text-base font-bold">۸) افکت — <code class="text-xs text-muted-foreground">effects.js</code></h2>
+        <p class="mt-1 mb-4 text-xs text-muted-foreground"><code>countUp</code> · <code>tilt</code> · <code>reveal</code> · <code>ripple</code></p>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border p-4 text-center" data-tilt>
+            <p class="text-3xl font-extrabold tabular" data-countup="12847">۰</p>
+            <p class="mt-1 text-xs text-muted-foreground">countUp (tilt روی کارت)</p>
+          </div>
+          <div class="rounded-xl border p-4 text-center" data-tilt>
+            <p class="text-3xl font-extrabold tabular text-primary" data-countup="98.4" data-decimals="1" data-suffix="٪">۰</p>
+            <p class="mt-1 text-xs text-muted-foreground">با اعشار و پسوند</p>
+          </div>
+          <div class="rounded-xl border p-4 text-center" data-tilt>
+            <p class="text-3xl font-extrabold tabular text-accent" data-countup="2400000">۰</p>
+            <p class="mt-1 text-xs text-muted-foreground">عدد بزرگ</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="flex flex-col items-center justify-between gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
+        <p>ساخته‌شده از <code>Eminem.zip</code> — هیچ خطی از صفر نوشته نشد.</p>
+        <p class="flex items-center gap-1">۱۱ کامپوننت · ۱۳۲۲ خط · <span class="inline-flex items-center gap-1"><span class="size-1.5 rounded-full bg-info"></span>همه فعال</span></p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ══════════ اسکریپت‌ها: عیناً همان ترتیب index.html ══════════ -->
+  <script src="assets/js/core/icons.js"></script>
+  <script src="assets/js/core/utils.js"></script>
+  <script src="assets/js/data/mock.js"></script>
+  <script src="assets/js/components/layout.js"></script>
+  <script src="assets/js/components/theme.js"></script>
+  <script src="assets/js/components/sidebar.js"></script>
+  <script src="assets/js/components/popover.js"></script>
+  <script src="assets/js/components/toast.js"></script>
+  <script src="assets/js/components/command-palette.js"></script>
+  <script src="assets/js/components/effects.js"></script>
+  <script src="assets/js/components/ui.js"></script>
+  <script src="assets/js/components/charts.js"></script>
+  <script src="assets/js/components/data-table.js"></script>
+
+  <!-- ══════════ فقط سیم‌کشی — هیچ کامپوننتی بازنویسی نشده ══════════ -->
+  <script>
+  (function (Nava) {
+    'use strict';
+    const { $, $$, fa } = Nava.utils;
+    const { charts, effects, ui } = Nava;
+    const { svg: icon } = Nava.icons;
+    const data = Nava.data;
+
+    /* ۱) پالت — از خود CSS خوانده می‌شود، نه hard-code */
+    const TOKENS = ['background','foreground','card','muted','muted-foreground','border','primary','accent','info','warning','danger','chart-2','chart-4'];
+    const cs = getComputedStyle(document.documentElement);
+    $('#swatches').innerHTML = TOKENS.map((t) => {
+      const raw = cs.getPropertyValue('--' + t).trim();
+      return '<div>' +
+        '<div class="swatch" style="background:hsl(var(--' + t + '))"></div>' +
+        '<p class="mt-2 text-xs font-medium">' + t + '</p>' +
+        '<code class="code mt-1" style="padding:.25rem .375rem">' + raw + '</code>' +
+      '</div>';
+    }).join('');
+
+    /* ۲) دکمه — data-ripple را effects.js خودش می‌گیرد، کاری لازم نیست */
+
+    /* ۳) چیپ + سگمنت — از ui.js */
+    ui.chips($('[data-chips]'), (v) => console.info('chip', v));
+    ui.segmented($('[data-segmented]'), (v) => console.info('segment', v));
+
+    /* ۴) تب — از ui.js */
+    ui.tabs($('[data-tabs]'), (id) => console.info('tab', id));
+
+    /* ۵) نمودارها — از charts.js */
+    const days = Array.from({ length: 7 }, (_, i) => ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'][i]);
+    const area = charts.areaChart($('[data-chart="area"]'), {
+      labels: days,
+      series: [
+        { name: 'بازدید', color: 'chart-1', values: [42, 51, 48, 63, 58, 74, 69] },
+        { name: 'سفارش', color: 'chart-2', values: [18, 22, 19, 27, 24, 31, 29] },
+      ],
+    });
+    effects.onVisible($('[data-chart="area"]'), area.play);
+
+    const donut = charts.donutChart($('[data-chart="donut"]'), {
+      segments: [
+        { label: 'دسکتاپ', value: 52, color: 'chart-1' },
+        { label: 'موبایل', value: 31, color: 'chart-2' },
+        { label: 'تبلت', value: 17, color: 'chart-4' },
+      ],
+      centerLabel: '۵۲٪',
+    });
+    /* دونات خودش انیمیشن دارد، ولی اگر play داشته باشد صدا می‌زنیم */
+    if (donut && typeof donut.play === 'function') effects.onVisible($('[data-chart="donut"]'), donut.play);
+
+    const bar = charts.barChart($('[data-chart="bar"]'), {
+      labels: days,
+      values: [24, 38, 31, 45, 39, 52, 47],
+    });
+    /* ⚠️ play() لازم است: بدون آن همهٔ میله‌ها scaleY(0) می‌مانند */
+    effects.onVisible($('[data-chart="bar"]'), bar.play);
+
+    const gauge = charts.gauge($('[data-chart="gauge"]'), { value: 76, label: 'تحقق هدف' });
+    if (gauge && typeof gauge.play === 'function') effects.onVisible($('[data-chart="gauge"]'), gauge.play);
+
+    const spark = charts.sparkline($('[data-chart="spark"]'), {
+      values: [12, 18, 15, 24, 21, 30, 27, 34],
+      color: 'primary',
+    });
+    /* اسپارک‌لاین opacity:0 با transition تأخیری است — باید دیده شود */
+    effects.onVisible($('[data-chart="spark"]'), () => {
+      const p = $('[data-chart="spark"] path');
+      if (p) p.style.opacity = '1';
+    });
+
+    /* ۶) جدول داده — از data-table.js */
+    const money = (n) => fa(n) + ' تومان';
+    const badge = (c) => {
+      const map = { vip: ['badge-accent','ویژه'], active: ['badge-primary','فعال'], inactive: ['badge-danger','غیرفعال'] };
+      const [cls, label] = map[c.status] || ['badge-primary','—'];
+      return '<span class="badge ' + cls + '">' + label + '</span>';
+    };
+    const table = Nava.dataTable({
+      rows: data.customers,
+      pageSize: 6,
+      searchKeys: ['name', 'email', 'city'],
+      head: $('[data-head]'),
+      tbody: $('[data-tbody]'),
+      empty: $('[data-empty]'),
+      pager: $('[data-pager]'),
+      info: $('[data-info]'),
+      scrollTarget: $('[data-table-card]'),
+      row: (c, i) =>
+        '<tr style="animation:fade-up .45s cubic-bezier(.16,1,.3,1) ' + i * 35 + 'ms both">' +
+          '<td><div class="flex items-center gap-3">' +
+            '<span class="avatar size-8">' + c.name.slice(0, 1) + '</span>' +
+            '<div><p class="font-medium">' + Nava.utils.escape(c.name) + '</p>' +
+            '<p class="text-xs text-muted-foreground" dir="ltr">' + c.email + '</p></div>' +
+          '</div></td>' +
+          '<td class="text-muted-foreground">' + c.city + '</td>' +
+          '<td class="tabular">' + fa(c.orders) + '</td>' +
+          '<td class="font-semibold tabular">' + money(c.spent) + '</td>' +
+          '<td class="text-muted-foreground">' + c.joined + '</td>' +
+          '<td>' + badge(c) + '</td>' +
+        '</tr>',
+      card: (c) =>
+        '<div class="card p-4">' +
+          '<p class="font-medium">' + c.name + '</p>' +
+          '<p class="text-xs text-muted-foreground">' + c.city + ' · ' + money(c.spent) + '</p>' +
+        '</div>',
+    });
+    $('[data-search]').addEventListener('input', Nava.utils.debounce((e) => table.search(e.target.value), 200));
+
+    /* ۷) مودال / کشو / Toast — از ui.js و toast.js */
+    const modal = ui.overlay({
+      variant: 'modal',
+      title: 'نمونهٔ مودال',
+      body: '<p class="text-sm text-muted-foreground">این مودال از <code>ui.overlay()</code> خودِ زیپ می‌آید. فوکوس قفل است و با Esc بسته می‌شود.</p>',
+      footer: '<button type="button" class="btn btn-outline" data-close>انصراف</button>' +
+              '<button type="button" class="btn btn-primary" data-close data-ripple>تأیید</button>',
+    });
+    $('[data-open-modal]').addEventListener('click', () => modal.open());
+
+    const drawer = ui.overlay({
+      variant: 'drawer',
+      title: 'نمونهٔ کشو',
+      body: '<p class="text-sm text-muted-foreground">کشو از همان <code>ui.overlay()</code> با <code>variant: "drawer"</code>.</p>',
+    });
+    $('[data-open-drawer]').addEventListener('click', () => drawer.open());
+
+    $('[data-toast-ok]').addEventListener('click', () => Nava.toast('تغییرات ذخیره شد', { tone: 'success' }));
+    $('[data-toast-err]').addEventListener('click', () => Nava.toast('اتصال به سرور برقرار نشد', { tone: 'danger' }));
+    $('[data-demo-toast]').addEventListener('click', () => Nava.toast('این یک پیام آزمایشی است', { tone: 'info' }));
+    $('[data-open-palette]').addEventListener('click', () => window.dispatchEvent(new CustomEvent('nava:palette')));
+
+    /* ۸) countUp + tilt — از effects.js */
+    $$('[data-countup]').forEach((el) => {
+      effects.onVisible(el, () =>
+        effects.countUp(el, Number(el.dataset.countup), {
+          decimals: Number(el.dataset.decimals || 0),
+          suffix: el.dataset.suffix || '',
+          duration: 1400,
+        }),
+      );
+    });
+    $$('[data-tilt]').forEach((el) => effects.tilt(el, 6));
+
+    effects.reveal();
+  })(window.Nava);
+  </script>
+</body>
+</html>
