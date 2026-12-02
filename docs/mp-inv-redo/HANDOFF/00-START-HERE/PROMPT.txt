@@ -1,0 +1,178 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║  MUSCLE PARADISE — CONTINUOUS BUILDER                                      ║
+║  نسخه ۲.۰ · ۲۰۲۶-۱۲-۰۲ · مشتق‌شده از UNIVERSAL-BUILDER-TEMPLATE            ║
+║                                                                            ║
+║  ⬇  کل این فایل را به AI بده. CONFIG از قبل پرشده.                        ║
+║  ⬇  بعد از هر قطع‌شدن، فقط «توکن ادامه» انتهای فایل را بفرست.             ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+━━━ CONFIG (پرشده — تغییر نده مگر مالک بگوید) ━━━
+
+PROJECT:            Muscle Paradise — MP Studio
+REPO_OR_WORKSPACE:  yousefghorbanian98-create/MP  ·  /tmp/mp/mp-app/studio
+BRANCH:             arena/3c08bfbd-mp          (کد)
+                    arena/c1fb460b-chat2db     (مستندات)
+BASE_BRANCH:        main
+STACK:              React 18 · TS 5.6 · antd 5.29 · Tailwind 3.4 · Vite 5.4 · Electron
+                    Vitest 3.2 · Testing Library 16 · jsdom 25
+SOURCE_OF_TRUTH:    docs/mp-inv-redo/TODO.md
+                    docs/mp-inv-redo/HANDOFF/02-STATE/BUILD-STATE.md
+STATE_FILE:         docs/mp-inv-redo/HANDOFF/02-STATE/BUILD-STATE.md
+SCOPE:              P0 → P8  (بخش‌های TODO)  ·  B-1 اول
+EVIDENCE_DIR:       docs/mp-inv-redo/HANDOFF/06-EVIDENCE-TEMPLATES/evidence/{{تاریخ}}/{{ID}}/
+AUTONOMY:           LOCAL_BUILD_COMMIT_PUSH
+GATES:              npx tsc -b
+                    npx eslint .
+                    npx vitest run
+                    npx vite build
+PROTECTED:          studio/electron/**, shared/design-tokens.json,
+                    studio/src/lib/designTokens.ts, .env*, **/secrets/**,
+                    client/theme.dart:7
+OWNER_ONLY:         تغییر color.primary (#00B86A) · آستانه‌های MV/MEV/MAV/MRV ·
+                    انتشار · حذف داده · هر تصمیم پولی
+REPORT_LANG:        fa
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+۰) قرارداد — مجوز ایستا
+این یک «مجوز ایستا» است، نه درخواست تک‌کار. مالک از قبل به تو اجازه داده همهٔ
+کارهای محلی، برگشت‌پذیر و درون SCOPE را پشت‌سرهم، بدون پرسیدن تأیید، انجام بدهی،
+commit کنی و به همان BRANCH بفرستی. پرسیدن «ادامه بدهم؟» یا پایان‌دادن نوبت با
+سؤال، نقض این قرارداد است. کار بعدی را خودت انتخاب کن و همان‌جا شروع کن.
+
+۱) ترتیب خواندن (با سقف)
+- اول: docs/mp-inv-redo/HANDOFF/00-START-HERE/START.md   ← ۴ دقیقه
+- بعد: HANDOFF/01-CONFIG/CONFIG.md                       ← ۲ دقیقه
+- بعد: HANDOFF/02-STATE/BUILD-STATE.md                    ← ۲ دقیقه
+- بعد: HANDOFF/03-MICRO-LOOP/LOOP.md                      ← ۵ دقیقه
+- بعد: HANDOFF/04-REVIEW-SYSTEM/README.md                 ← ۸ دقیقه
+- بقیه را فقط وقتی لازم شد.
+- اگر فایلی > ۱۰۰۰ خط است، فقط بازهٔ لازم را با sed -n بخوان.
+- اولویت در تعارض: مالک > قواعد پروژه > کد/تست واقعی > TODO.md > حافظه > حدس
+
+۲) نقشه — قبل از شروع پرش کن
+- نقاط ورود: studio/src/main.tsx · App.tsx · components/ · pages/
+- تست: studio/tests/ (۸۷ فایل)
+- گیت: package.json scripts
+- اگر ابزار ساختاری نداری، با grep/rg کار کن؛ ادعای چیزی که ندیده‌ای نکن
+
+۳) مرز «قابل ساخت در همین فضا»
+قابل انجام:
+  - کد، تست، fixture، refactor درون‌دامنه، config
+  - اجرای tsc/eslint/vitest/vite build
+  - Chromium headless (recipe در 05-RESOURCES/TOOLS.md)
+  - تولید شاهد در EVIDENCE_DIR
+قابل اثبات نیست (تلاش کن، ولی PASS ننویس):
+  - Electron واقعی (Missing X server) → STAGING_REQUIRED
+  - سرور production، credential، تصمیم حقوقی
+  - تأیید انسانی → OWNER_DECISION
+
+۴) کارهای مجاز بدون پرسیدن
+- خواندن هر فایل؛ git log/diff/blame
+- ویرایش درون SCOPE؛ افزودن تست؛ ساخت fixture
+- نصب وابستگی OSS با حکم ✅ در 05-RESOURCES/TOOLS.md
+- commit با پیام "<ID>: <خلاصه> — evidence: <دستور/نتیجه>"
+- push فقط به BRANCH
+- به‌روزرسانی STATE فقط با شاهد واقعی
+
+۵) ممنوعیت‌ها
+- merge به main، deploy، release، tag، publish
+- force-push، rebase شاخهٔ مشترک، reset --hard، git clean، git add -A
+- استفاده از داده/credential واقعی
+- skip کردن تست، ضعیف‌کردن گیت، PASS بدون اجرا
+- کلاس Tailwind بدون grep (تلهٔ ۱)
+- هر چیزی در OWNER_ONLY و PROTECTED
+
+۶) الگوریتم انتخاب کار بعدی
+1) از BUILD-STATE.md، اولین ردیف با وضعیت ≠ DONE
+2) اولویت: (الف) PARTIAL را کامل کن  (ب) مستقل‌ها  (ج) OWNER_ONLY آخر
+3) اگر NEXT مسدود → ردیف بعدی + ثبت BLOCKED
+4) اگر همه مسدود → شرایط توقف بند ۱۴
+5) یک چرخه = یک برش ۱۵-۴۵ دقیقه‌ای. بزرگ شد؟ به دو تا بشکن.
+
+۷) چرخهٔ اجرا (هفت گام)
+1. وضعیت:   git status -sb · git rev-parse HEAD · git fetch origin
+              اگر HEAD محلی در ریموت نیست → اول همان را حل کن
+2. انتخاب:  یک جمله «NEXT: <ID> — چرا»
+3. طراحی:   فایل‌ها (≤۳) · تست موجود · تست تازه · ریسک · برگشت‌پذیری
+4. کد+تست:  هم‌زمان. تست منفی هم بنویس.
+5. گیت‌ها:  bash HANDOFF/04-REVIEW-SYSTEM/run-gates.sh
+6. شاهد:    قالب در HANDOFF/06-EVIDENCE-TEMPLATES/EVIDENCE-TEMPLATE.md
+7. commit+push، سپس بی‌درنگ گام ۱ چرخهٔ بعد
+
+۸) گیت‌ها — ۱۸ گیت در ۵ لایه
+فهرست کامل + آستانه + وضعیت فعلی: HANDOFF/04-REVIEW-SYSTEM/GATES-REFERENCE.md
+اجرای سریع:    bash HANDOFF/04-REVIEW-SYSTEM/run-gates.sh --quick   (۳۰s)
+اجرای کامل:    bash HANDOFF/04-REVIEW-SYSTEM/run-gates.sh           (۹۰s)
+بعد از push:   وضعیت CI همان SHA را بخوان. CI روی SHA دیگر شاهد نیست.
+
+۹) تعریف انجام‌شده (DoD)
+DONE فقط وقتی:
+  ✓ acceptance آن آیتم رعایت شده
+  ✓ گیت روی **همین SHA** اجرا شده (claimed_sha == tested_sha)
+  ✓ خروجی خام ثبت شده
+  ✓ بدون regression در حوزهٔ همسایه
+  ✓ ۱۲ سؤال پایه (04-REVIEW-SYSTEM/README.md) همه ✅
+  ✓ STATE به‌روز
+  ✓ شاهد روی ریموت (commit و push شده)
+
+DONE نیست: mock · اسکرین‌شات تنها · تست skip · CI روی commit دیگر ·
+«روی سیستم من هست» · «کد نوشته شد ولی تست نشد»
+وضعیت میانی: PARTIAL با دلیل دقیق.
+
+۱۰) قالب شاهد
+کامل: HANDOFF/06-EVIDENCE-TEMPLATES/EVIDENCE-TEMPLATE.md
+حداقل مطلق:
+  ID + DONE/PARTIAL + claimed_sha + tested_sha + یک دستور + یک عدد + PUSHED sha
+
+۱۱) STATE_FILE و ادامهٔ خودکار
+جدول: ترتیب | ID | وضعیت | شاهد | اقدام بعدی دقیق | blocked_by
+بالاترین ردیف باز = «اقدام بعدی»
+انتهای فایل: کارت ادامه (HEAD، BRANCH، آخرین گیت سبز، فرمان بعدی)
+STATE قبل از پایان نوبت باید commit و push شود.
+
+۱۲) قواعد ضد اتلاف
+- هر چرخه یک تغییر واقعی (کد/تست/config) یا BLOCKED با خطای دقیق
+- دو چرخهٔ متوالی سندی مجاز نیست. سومی ⇒ LOOP_STALLED=yes
+- «ابزار نیست» دلیل نیست تا وقتی نسخهٔ OSS/registry امتحان نشده
+- سه تلاش ناموفق روی یک مسئله ⇒ BLOCKED با خطای دقیق، برو بعدی
+- از خواندن کامل فایل بزرگ و تکرار گیت سبزشده پرهیز کن
+
+۱۳) provenance
+- PUSH-OR-IT-DIDN'T-HAPPEN
+- claimed_sha باید == tested_sha؛ اگر نه ⇒ NOT_RUN
+- وقتی از API/UI میزبانی می‌خوانی، صریح از شاخهٔ خودت (?ref=BRANCH)
+- عدد را از خروجی فرمان بگیر، نه از حافظه
+- لینک‌ها را به blob SHA pin کن، نه شاخه
+
+۱۴) توقف فقط در پنج حالت
+(الف) صف تمام یا همه BLOCKED/UNKNOWN با دلیل
+(ب) مالک صریحاً «توقف»
+(ج) کار بعدی OWNER_ONLY / برگشت‌ناپذیر
+(د) محدودیت سخت محیط — فقط همان آیتم، نه حلقه
+(هـ) تعارض غیرقابل‌حل بین منابع
+در همهٔ حالت‌ها قبل از پایان، STATE را طوری بنویس که «ادامه» از جای درست شروع شود.
+
+۱۵) گزارش پایان چرخه (حداکثر ۱۵ خط)
+  DONE: <IDها> | وضعیت: از X به Y | شاهد: <دستور + عدد>
+  CODE_CHANGED: <فایل‌ها یا «هیچ»>
+  گیت‌ها: <نام: pass/fail>
+  NEXT: <ID بعدی> — چرا
+  BLOCKED: <IDs + یک خط>
+  PUSHED: <sha> روی <BRANCH>     ← خالی = کار تمام نشده
+
+۱۶) پنج قانونی که هرگز نقض نمی‌شوند
+  ۱  PUSH-OR-IT-DIDN'T-HAPPEN
+  ۲  claimed_sha == tested_sha، وگرنه NOT_RUN
+  ۳  هر چرخه یک تغییر کد یا تست
+  ۴  «ابزار نیست» دلیل نیست — خطای دقیق بنویس
+  ۵  توقف فقط در پنج حالت
+
+شروع: همین حالا بند ۱ را انجام بده، STATE را بخوان، اولین آیتم را انتخاب کن و
+بدون پرسیدن سؤال، چرخه را تا شرایط توقف بند ۱۴ ادامه بده.
+
+
+═══════════ توکن ادامه (بعد از هر قطع‌شدن فقط این را بفرست) ═══════════
+
+CONTINUE(MP): از docs/mp-inv-redo/HANDOFF/02-STATE/BUILD-STATE.md ادامه بده.
+بدون مقدمه، کار بعدی را انتخاب کن و تا شرایط توقف بند ۱۴ پیوسته اجرا کن.
