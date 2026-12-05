@@ -1,0 +1,119 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║  MUSCLE PARADISE — HANDOFF PACKAGE  ·  INDEX                             ║
+║  ۱۸ فایل · ۳٬۳۶۷ خط · نسخه ۲.۰ · ۲۰۲۶-۱۲-۰۲                              ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+📥 دانلود ZIP
+   https://raw.githubusercontent.com/yousefghorbanian98-create/Chat2DB/11abe2ebf228d1c8559b31fbe59f8a2ea57c7853/docs/MP-HANDOFF.zip
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📂 ساختار
+
+00-START-HERE/
+  START.md           135 خط   ← ۴ دقیقه، این را اول بخوان
+  PROMPT.txt         178 خط   ← کپی کن، به AI بده
+  INDEX.txt          این فایل
+
+01-CONFIG/
+  CONFIG.md          124 خط   ← ۱۴ خط تنظیمات، پرشده
+
+02-STATE/
+  BUILD-STATE.md     114 خط   ← ۳۶ ردیف وضعیت، منبع حقیقت
+
+03-MICRO-LOOP/
+  LOOP.md            194 خط   ← چرخهٔ FNN، هفت گام
+  ANTI-WASTE.md      168 خط   ← ۴ قانون ضد اسنادسازی
+  STOP-CONDITIONS.md 176 خط   ← ۵ حالت توقف
+
+04-REVIEW-SYSTEM/
+  README.md          262 خط   ← 🏛️ سیستم بازبینی کلاس جهانی
+  GATES-REFERENCE.md 425 خط   ← ۱۸ گیت، دستور، آستانه، وضعیت
+  run-gates.sh        48 خط   ← اسکریپت اجرا (تست‌شده)
+
+05-RESOURCES/
+  TOOLS.md           224 خط   ← هر ابزار + لایسنس + حکم
+  PROJECTS.md        189 خط   ← ۵۵ پروژه، ۵ مفید، ۵۰ رد
+  SOURCES.md         303 خط   ← لینک‌های pin شده
+
+06-EVIDENCE-TEMPLATES/
+  EVIDENCE-TEMPLATE.md 201 خط  ← قالب + ۶ نمونهٔ جعلی
+  STATE-CARD.md        120 خط  ← کارت ادامه
+  evidence/2026-12-02/HANDOFF-BUILD/EVIDENCE.md   125 خط  ← شاهد واقعی
+
+07-APPENDIX/
+  TRAPS.md           312 خط   ← ۱۲ تله، با خطای دقیق
+
+README.md             69 خط   ← نمای کلی
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 شروع در ۳۰ ثانیه
+
+  ۱. PROMPT.txt را به AI بده
+  ۲. یا اگر خودت بیلدری: START.md را بخوان
+  ۳. STATE → اولین ردیف ≠ DONE
+  ۴. LOOP.md → چرخه
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 وضعیت لحظه‌ای
+
+  MP HEAD:     557937f   ⚠️ 403
+  Chat2DB:     11abe2e
+  DONE:        ۸ از ۳۶
+  tsc:         ۰ خطا
+  eslint:      ۰/۰
+  تست:         598 pass / 15 skip / 0 fail
+  RELEASE:     NO-GO
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔑 شش قانون
+
+  ۱  PUSH-OR-IT-DIDN'T-HAPPEN
+  ۲  FETCH-ALL: git ls-remote → نه git branch -r
+  ۳  claimed_sha == tested_sha، وگرنه NOT_RUN
+  ۴  هر چرخه یک تغییر کد یا تست
+  ۵  «ابزار نیست» دلیل نیست — خطای دقیق بنویس
+  ۶  توقف فقط در پنج حالت
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔀 دو تبار — مهم
+
+  merge-base:  24b4442
+  LOCAL:       557937f  (+2040 خط: muscle-map، OTP، palette، 271 تست)
+  REMOTE:      c98446a  (+949 خط: MASTER-HANDOFF، sandbox، cross-spawn 7.1.2)
+  فایل مشترک:  ۰
+  merge تست:   ✅ تمیز · tsc 0 · eslint 0/0 · 598 تست pass
+
+  اسکریپت:    docs/mp-inv-redo/MERGE-SCRIPT.sh
+  سند:        docs/mp-inv-redo/LINEAGE-BRIDGE.md
+  patch:      docs/mp-inv-redo/lineage-A.patch  (205KB، 16 فایل)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 قدم بعدی بیلدر
+
+  P0-1 — حذف hint جعلی `G ${i+1}` از AuditMuscleMap.tsx:64
+  زمان: ۱۰ دقیقه · مستقل · بدون وابستگی
+
+
+================================================================
+08-SESSION-2026-12-02/  ← جدید
+================================================================
+  SESSION-ACHIEVEMENTS.md     همهٔ دستاوردها با عدد
+  REAL-PROBLEM-FOUND.md       مشکل واقعی: ۳ باگ صفحهٔ سفید
+  HALLMARK-EVALUATION.md      sloplint → گیت لایهٔ ۶
+  THREE-LINKS-EVALUATION.md   Astryx / magic-mcp / hairline
+  BOARDUI-EVALUATION.md       BoardUI / role="meter"
+  code/                       ۶ فایل + ۴ تست، آماده کپی
+
+سه عدد که باید بدانی:
+  ErrorBoundary قبلاً : ۰  →  الان per-page
+  .map() روی شبکه     : ۸۹
+  role="meter"        : ۰  →  الان در VolumePanel
+
+گیت لایه ۶: bash 04-REVIEW-SYSTEM/run-sloplint.sh
+  کل ۴۲۴ FAIL · محصول واقعی ۷۰ (۳۲۹ تای آن visual-concepts است)

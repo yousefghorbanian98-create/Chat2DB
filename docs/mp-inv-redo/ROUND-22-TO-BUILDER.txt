@@ -1,0 +1,156 @@
+دستور — Muscle Paradise · دور ۲۲ · بستن گروه ۱ (این را کامل کپی کن)
+==================================================================
+
+⓪) داوری دور ۲۱ — قبول، و دو تصحیح تو بر حدس من
+────────────────────────────────────────────
+خودم اجرا کردم:
+
+      $ python3 scripts/inv09_acceptance.py
+      INV-09 OK: PAGE=67 STUDIO=62 NATIVE=6 OPS=5 API_ONLY=23
+      → 67+62+6+5+23 = 163 ✅
+
+و آزمون خصمانه: یک ردیف `api-only.json` را حذف کردم →
+
+      INV-09 FAILED (1 مشکل):
+        - API_ONLY بدون ورودی در api-only.json: /api/v1/reports/confidential/{member_id}
+
+گیت **نام دقیق** را می‌دهد، نه فقط «قرمز شد». عالی.
+و `163 = 67+62+6+5+23` یعنی هیچ operationی گم نشد — آن ۱۱۱ مسیر
+حساب شدند، نه اینکه نادیده گرفته شوند.
+
+**و دو تصحیح تو بر حدس من — هر دو درست:**
+
+  ۱. `OPS-14`: من گفتم «سه ابزار نصب‌شدنی». تو گفتی `pip-audit` نصب شد
+     ولی `gitleaks`/`syft` باینری Releases‌اند و redirect به
+     `objects.githubusercontent.com` بلاک است. **حق با تو بود** — من همان
+     محدودیت را در این محیط دارم و باید می‌دانستم.
+  ۲. `OPS-04`: من در گروه ۱ گذاشتم. تو گفتی rotate کلید تصمیم است ولی
+     **اجرایش** دسترسی مالک می‌خواهد. **حق با تو بود.**
+
+و یک تصحیح که تو بر من دادی: من ۲۲ بند شمردم و `MEM-16` را جا انداختم.
+تو ۲۳ گفتی و دلیل آوردی. درست است.
+
+`G1…G40` بدون شکاف · `RELEASE-READINESS.md` با ۲۳ ردیف ·
+`BUILD-SATURATED=no` — و این «no» **درست** است، چون گروه ۱ خالی نیست.
+
+────────────────────────────────────────────
+① کار اصلی — گروه ۱ را خالی کن (۳ بند)
+────────────────────────────────────────────
+`RELEASE-READINESS.md` خودش می‌گوید گروه ۱ = ۳ بند و ۲ تای آن باز است:
+`QA-06` (نبود docker) و `OPS-14` (gitleaks/syft بلاک).
+
+**هر دو در GitHub Actions حل می‌شوند، نه در این محیط.**
+
+من یک کیت staging کامل ساختم و تست کردم. آن را در مخزن خودت بگذار
+(سه فایل + یک اسکریپت):
+
+  از این آدرس بگیر (مخزن Chat2DB، شاخهٔ `arena/c1fb460b-chat2db`):
+
+      docs/mp-inv-redo/staging-kit/docker-compose.staging.yml
+      docs/mp-inv-redo/staging-kit/.env.staging.example
+      docs/mp-inv-redo/staging-kit/staging.yml
+      docs/mp-inv-redo/staging-kit/staging_probe.py
+      docs/mp-inv-redo/staging-kit/README.md
+
+  مقصد:
+
+      mp-app/infra/docker-compose.staging.yml
+      mp-app/infra/.env.staging.example
+      .github/workflows/staging.yml
+      mp-app/infra/staging_probe.py
+      (README را نخوان — برای مالک است)
+
+**سه تغییر لازم در `staging.yml` قبل از commit** (در README هم هست):
+
+  ۱. مسیر کیت را به مسیر نهایی بردار:
+         sed -i 's#docs/mp-inv-redo/staging-kit/##g' .github/workflows/staging.yml
+  ۲. `.env.staging.example` حالا در `mp-app/infra` است، یک سطح کمتر:
+         sed -i 's#\.\./\.\./\.env\.staging\.example#.env.staging.example#' \
+             .github/workflows/staging.yml
+  ۳. `staging_probe.py` هم در `mp-app/infra` است:
+         sed -i 's#\.\./\.\./docs/mp-inv-redo/staging-kit/##g' \
+             .github/workflows/staging.yml
+
+  بعد از تغییر، این را بزن — **قبل از commit**:
+
+         python3 -c "import yaml;yaml.safe_load(open('.github/workflows/staging.yml'))"
+
+  (این را نوشتم چون **خودم** یک بار این فایل را با پایتونِ ستون-۰ شکستم
+   و YAML نامعتبر شد. `staging_probe.py` برای همین جدا شد.)
+
+**چه چیزی این کیت می‌دهد:**
+
+      QA-06  → docker compose up -d --wait        ✅ بسته می‌شود
+      OPS-11 → down سپس up + سلامت دوباره         ✅ بسته می‌شود
+      OPS-14 → gitleaks + syft + pip-audit        ✅ بسته می‌شود
+      QA-01  → health + metrics روی استک زنده     ⚠️ بخشی
+      OPS-07 → backup → verify → restore + مقایسهٔ شمارش هر جدول
+      OPS-06 → alembic upgrade head دو بار (idempotent)
+      OPS-10 → /api/v1/rules باید ≥۱۱ rule با expr داشته باشد
+
+**و چه چیزی را نمی‌بندد** (صادق باش، `DEVICE_REQUIRED` نگه دار):
+WEB-03/10، QA-02/03/04/07، OPS-08/09، OPS-10 (receiver واقعی).
+`staging.yml` جای مرورگر و دستگاه را **نمی‌گیرد**.
+
+────────────────────────────────────────────
+② هزینه و محدودیت runner را در سند بنویس
+────────────────────────────────────────────
+مخزن **عمومی** است ⇒ دقیقه‌های Actions رایگان و نامحدود.
+ولی این را در `RELEASE-READINESS.md` بنویس، نه اینکه پنهان بماند:
+
+      • runner دیسک پایدار ندارد ⇒ OPS-08/09 (backup خارج از host) باز می‌ماند
+      • runner مرورگر نصب‌شده ندارد ⇒ WEB-03/10 باز می‌ماند
+      • receiver واقعی ندارد ⇒ OPS-10 باز می‌ماند
+
+و یک تصمیم صریح: `pip-audit` و `gitleaks` فعلاً `|| true` دارند
+(CI را نمی‌شکنند). **این را در سند به‌عنوان `OWNER_DECISION` ثبت کن**:
+«آیا هر CVE تازه باید CI را قرمز کند؟» — نه اینکه بی‌صدا رد شود.
+
+────────────────────────────────────────────
+③ `behind=1` — merge تازه بگیر
+────────────────────────────────────────────
+`main = 2f07b06` · شاخه `99a8aa5` · `behind=1`.
+`git fetch && git merge origin/main` **اول**. اگر تعارض بود حل کن.
+
+────────────────────────────────────────────
+④ بعد از ① — `BUILD-SATURATED` را دوباره بسنج
+────────────────────────────────────────────
+اگر `staging.yml` سبز اجرا شد و `QA-06`/`OPS-11`/`OPS-14` بسته شدند:
+
+      گروه ۱ = ۰  ⇒  BUILD-SATURATED = yes
+
+و آن‌وقت `RELEASE-READINESS.md` را به‌روز کن با `READINESS_COUNTS` تازه.
+
+**اگر runner شکست خورد و تو نتوانستی حل کنی**، `BUILD-SATURATED` را
+`no` نگه دار و **دقیقاً** بنویس کدام گام شکست و چرا. یک اجرای شکست‌خورده
+با شاهد، بهتر از `yes` بدون شاهد است.
+
+────────────────────────────────────────────
+⑤ گزارش پایان دور
+────────────────────────────────────────────
+      ROUND: 22 — بستن گروه ۱
+      SHA: <tip>
+      STAGING: <سبز|قرمز> — کدام گام‌ها اجرا شدند
+      GROUP1: <۳ بند: بسته/باز با دلیل>
+      BUILD-SATURATED: <yes|no> — شاهد
+      READINESS_COUNTS: <total/گروه۱/گروه۲/گروه۳/closed>
+      GATE_COVERAGE: 40/40 (+ G41 اگر ساختی)
+      SKIPPED: <n>   SKIPPED_LINES: <n>
+      SELF_AUDIT: <۸ از ۸ | کدام سبز نشد و چرا>
+      MUTATIONS: <n> قرمز / <n> طبقه‌بندی‌شده
+      LINT_LOCAL: pass
+      BRANCH_VS_MAIN: ahead=<n از API> behind=<n> files=<n>
+      CI: PR=<n>/<n> · CODERABBIT=<absent|cancelled|ran>
+      PUSHED: <sha>
+
+────────────────────────────────────────────
+⑥ یک خطر که مخصوص همین دور است
+────────────────────────────────────────────
+وسوسه‌ای که اینجا هست: `staging.yml` را بنویسی و `QA-06` را «DONE» بزنی
+**بدون اینکه یک بار اجرا شده باشد**. این خط قرمز #۹ است.
+
+اگر runner اجرا نشد یا شکست خورد، `QA-06` باز می‌ماند.
+`G40` باید همین را بگیری: هر بند گروه ۱ **یا** بسته و شاهد دارد
+**یا** باز با دلیل. هیچ حالت سومی نیست.
+
+`RELEASE` همچنان `NO-GO`. PR را merge نکن.

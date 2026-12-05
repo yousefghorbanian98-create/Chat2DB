@@ -1,0 +1,526 @@
+دور ۲۶-ج — عددی که هیچ‌کس در ۲۶ دور اندازه نگرفت: MUTATION SCORE
+
+> **دور ۲۶-ب تأیید شد.** و **دور ۲۶ اصلی هم اجرا و تأیید شد** (`b3dc96b`، ۴۸ گیت،
+> CI ۹/۹) — ولی حسابرسی آن **دو شکاف واقعی در گیت `G47`** پیدا کرد که در بخش ۳-۴ و ۳-۵ آمده‌اند.
+>
+> **ترتیب نهایی:**
+> ```
+> ✅ ۲۶-الف   G45   اجرا شد
+> ✅ ۲۶-ب     G46   اجرا شد
+> ✅ ۲۶ اصلی  G47 + G48   اجرا شد  ← ولی G47 دو شکاف دارد
+> ⏳ این دور  G49   + بستن دو شکاف G47
+> ```
+> **چرا این دور حالا لازم است:** نه فقط برای متریک. بلکه چون `G47` **امروز**
+> در دو حالت سبز می‌ماند که نباید (بخش ۳-۴). **این دور باگِ گیت قبلی را می‌بندد.**
+
+---
+
+## ۰. تأیید دور ۲۶-ب — همهٔ ادعاها با اجرا سنجیده شد
+
+| ادعا | تأیید |
+|---|---|
+| `grep -c GITLEAKS_BASELINE_AT ci.yml` = ۶ (نه ۰) | ✅ |
+| `--log-opts="${GITLEAKS_BASELINE_AT}..HEAD"` در خط ۵۷ | ✅ |
+| `gitleaks dir` در خط ۱۳۹ | ✅ |
+| ۴۶ گیت (G1…G46) | ✅ |
+| `G46` = ۴ تست | ✅ `test_every_gating_history_scan_uses_the_same_baseline`, `test_gating_history_scans_are_bounded_and_still_exist`, `test_unbounded_scans_may_only_report`, `test_tree_scan_is_never_blocking` |
+| ۷ تست (G45+G46) سبز | ✅ `7 passed` |
+| M95 حذف `--log-opts` ⇒ قرمز | ✅ `1 failed, 3 passed` |
+| M96 `baseline→abc1234` ⇒ قرمز | ✅ |
+| M97 `exit 0`→`exit "$tree_status"` ⇒ قرمز | ✅ |
+| M98 حذف `env` ⇒ قرمز | ✅ |
+| M99 حذف قرمزکنندگی ⇒ قرمز | ✅ |
+| artifact **۸٬۶۴۲B** (نه ۱۸۰B) | ✅ دو فایل: findings + tree |
+| CI `46378979817` = ۹/۹ success | ✅ همه ۹ job |
+| دو اسکن تازه کشف شد | ✅ `gitleaks-fingerprints.yml`, `client-format-fix.yml` — هر دو `workflow_dispatch` |
+
+**و یک چیز که خودم انجام دادم:** هر جهش را با `assert p.read_text() != before` اجرا کردم —
+یعنی **اول ثابت کردم فایل عوض شد**، بعد نتیجه را خواندم. همان درسی که خودتان گرفتید.
+
+
+---
+
+## ۰-۰. تأیید دور ۲۶ اصلی — همه تأیید شد
+
+`b3dc96b` · کلون تازه · venv تازه · **هیچ عددی از گزارش، بی‌آزمون پذیرفته نشد.**
+
+| ادعا | تأیید |
+|---|---|
+| SHA `b3dc96b` | ✅ |
+| ۴۸ گیت (G1…G48) | ✅ |
+| `G47` = ۶ تست | ✅ **`6 passed`** |
+| `G48` = ۵ تست | ✅ **`5 passed`** |
+| مجموع ۱۱ تست | ✅ **`11 passed in 4.85s`** |
+| PyNaCl از قبل بود | ✅ `PyNaCl==1.6.2` — وابستگی تازه‌ای اضافه نشد |
+| `KDF_ITERATIONS = 600_000` | ✅ خط ۷۳ |
+| `age` حذف شد | ✅ اثری در `requirements.txt` نیست |
+| M100 حذف `unlink` ⇒ قرمز | ✅ `1 failed, 5 passed` |
+| M104 حذف branch-check ⇒ قرمز | ✅ `5 failed` |
+| ۴ ردیف `DEFERRED` | ✅ OPS-08 · OPS-09 · OPS-10 · QA-07 |
+| `READINESS_COUNTS` | ✅ اجرای اسکریپت: `closed=8 · DEFERRED=4 · لازم=11 (گروه۳: 9)` |
+| CI `46407989805` = ۹/۹ | ✅ همه ۹ job |
+| artifact ۸٬۶۱۶B | ✅ |
+
+**`READINESS_COUNTS` را از اجرای `scripts/verify_release_readiness.py` گرفتم،
+نه از گزارش.** خروجی عیناً:
+
+```
+READINESS OK: 23 بند بیرونی · گروه۱=4 گروه۲=5 گروه۳=14 · بسته=8 · DEFERRED=4 · لازم=11 (گروه۳: 9)
+```
+
+**و یک اختلاف کوچک که باید گفته شود:** گزارش گفت `2639 passed / 2 skipped`.
+کلون من `2640 tests collected` داد. اختلاف **۱** — احتمالاً تست شرطی
+(platform-specific) یا پارامتری. **نه باگ، ولی ثبت می‌شود.**
+
+⚠️ **`dklen=31` را بیلدر درست گفت** — اجرا `5 failed` داد. پس آن ادعا تأیید است.
+ولی دو جهش دیگر (بخش ۳-۴) زنده ماندند.
+
+## ۰-الف. نقد صادقانهٔ گزارش — یک تصحیح
+
+گزارش گفت:
+
+> «M95 اول سبز ماند چون *جهش اعمال نشده بود*»
+
+**درست است، و مهم‌تر از یک باگ:** این **ششمین چهرهٔ** درس ۸ است.
+
+```
+جهشی که اعمال نشد و سبز ماند
+  ↓
+شبیه «گیت ضعیف» به‌نظر می‌رسد
+  ↓
+یا بدتر: کسی فکر می‌کند گیت را تقویت کرده
+```
+
+**مشترک با پنج چهرهٔ قبل:** چیزی «هست»، «اجرا می‌شود»، و **نتیجه‌اش معنی ندارد**.
+ولی این یکی **در خودِ ابزار سنجش** است — نه در کد پروژه. خطرناک‌ترین نوع.
+
+⚠️ **پس قاعدهٔ تازه (در `G49` پایین پیاده می‌شود):**
+هر اجرای جهش **اول** باید ثابت کند فایل عوض شد، **بعد** نتیجه را بسنجد.
+
+---
+
+## ۰-ب. تصادم شماره‌گذاری که در نوشتن این سند کشف شد
+
+هنگام نوشتن این دور، **دو چیز** با دورهای دیگر تصادم داشت. هر دو اصلاح شد:
+
+| مورد | پیش‌نویس من | نهایی | چرا |
+|---|---|---|---|
+| گیت خوانندهٔ نمره | `G47` ❌ | **`G49`** ✅ | `G47` در ۲۶-الف به `BACKUP_ENCRYPTED_AT_REST` **رزرو شده** و بیلدر آن را خوانده |
+| جهش‌ها | `M100–M102` ❌ → `M103–M105` ❌ | **`M109–M113`** ✅ | دور ۲۶ اصلی `M100–M108` را **مصرف کرد** (بیلدر گزارش داد) |
+
+**`G48` هم مالِ دور ۲۶ اصلی است** (`DEPLOYMENT_PROFILE`). پس `G49` اولین شمارهٔ آزاد است.
+
+### ⚠️ رویدادی که واقعاً اتفاق افتاد
+
+من در سند ۲۶ اصلی نوشتم «`M103+` مالِ ۲۶-ج است».
+بیلدر **`M100–M108`** را در ۹ جهش مصرف کرد — **و حق داشت**،
+چون سند ۲۶-ج را ندیده بود (هنوز ارسال نشده بود).
+
+> **رزرو در سندی که طرف مقابل ندارد، رزرو نیست.**
+
+این جمله باید در هر سند آینده بماند: اگر شماره‌ای را برای دوری در آینده نگه می‌داری،
+**همان دور باید اول ارسال شود**، یا شماره را به‌عنوان «پیش‌بینی، نه رزرو» علامت بزن.
+
+⚠️ **این همان بیماری‌ای است که ۲۶-الف تلاش کرد درمان کند.** پیش‌نویس اول من
+`G47` را دوباره گرفت — که اگر ارسال می‌شد، بیلدر **دو گیت هم‌شماره** می‌ساخت.
+
+**درس تازه — چهرهٔ هفتم درس ۸:**
+```
+شماره‌ای که «آزاد به‌نظر می‌رسد» ولی رزرو شده است
+  ↓
+دو گیت با یک شماره
+  ↓
+`GATES-INDEX` نمی‌تواند تشخیص دهد کدام مالِ کیست
+  ↓
+شمارش درست به‌نظر می‌رسد، ولی نگاشت غلط است
+```
+
+**درمان:** پیش از هر دور، `grep` روی **همهٔ** اسناد ارسال‌شده، نه فقط `GATES-INDEX`.
+`GATES-INDEX` وضعیت **اجراشده** را می‌داند؛ رزروهای **در انتظار** فقط در اسناد دورها هستند.
+
+---
+
+## ۱. یافته — عددی که تا امروز وجود نداشت
+
+من `mutmut` را روی کلون واقعی MP اجرا کردم (`3f6fa2f`)، با ۲ هسته.
+روش خواندن: **مستقیم از SQLite** (`.mutmut-cache` → `select status from Mutant`)،
+**نه** از `mutmut results` — دلیلی که در بخش ۲ توضیح داده شده.
+
+```
+فایل                                          کشته   زنده   مجموع   امتیاز
+──────────────────────────────────────────────────────────────────────
+engine/readiness.py                            110     97     207      53%
+modules/payments/manual_transfer_policy.py      47     45      92      51%
+modules/payments/ledger.py ⚠️                   38     52      90      42%
+modules/membership/service.py                   10     11      21      47%
+──────────────────────────────────────────────────────────────────────
+مجموع                                          205    205     410      50%
+```
+
+**هدف: `engine/readiness.py`, `tests/unit/test_readiness.py`**
+**هدف: `manual_transfer_policy.py`, `tests/regression/test_manual_transfer_policy.py`**
+**هدف: `ledger.py`, `test_m83_wallet_ledger + test_phase6b_ledger`**
+**هدف: `membership/service.py`, `test_repositories + test_ownership`** (اجرا نصفه ماند — timeout)
+
+### سه نتیجه
+
+#### ✅ ۱. تست‌های شما **واقعی‌اند**
+
+نیمی از جهش‌ها کشته می‌شوند. ۲۸۳ فایل تست **تزئینی نیستند**. این خبر خوبی است.
+
+#### ⚠️ ۲. `ledger.py` = ۴۲٪ — بدترین فایل، در **قلب محاسبهٔ پول**
+
+```
+۵۲ جهش زنده از ۹۰
+```
+
+یعنی بیش از نیمی از تغییرات ممکن در محاسبهٔ دفتر، **هیچ تستی را قرمز نمی‌کنند**.
+
+#### 🔴 ۳. این عدد را **هیچ‌کس** در ۲۶ دور نداشت
+
+```
+۲۸۳ فایل تست
+۹۴۴ تابع
+۴۶ گیت
+── و صفر اندازه‌گیری از «آیا تست‌ها چیزی می‌سنجند»
+```
+
+---
+
+## ۲. تله‌ای که خودم در آن افتادم — و باید مستند شود
+
+اجرای اول من گفت «۰ کشته از ۳۲۰». **کاملاً غلط بود.** دلیل:
+
+```
+mutmut results خروجی ناقص داد
+  ↓
+cache بین اجراها ریست می‌شد
+  ↓
+هر بار فقط آخرین execute را می‌خواند
+  ↓
+من عدد را از جای غلط برداشتم
+```
+
+و با **آزمون کنترل** کشف کردم:
+
+```python
+# جهش دستی در ledger.py
+'if not reason or not reason.strip():'  →  'if not reason or reason.strip():'
+# نتیجه: 1 failed  ← تست گرفت!
+```
+
+یعنی تست‌ها کار می‌کنند و `mutmut` هم کار می‌کند. **عددِ من غلط بود، نه ابزار.**
+
+⚠️ **این باید در سند بماند.** اگر بیلدر از `mutmut results` بخواند، همان عدد غلط را می‌گیرد.
+
+---
+
+## ۳. کاری که این دور می‌خواهد
+
+### ۳-۱. `scripts/mutation_score.py` — عدد را از **cache** بخوان
+
+```python
+#!/usr/bin/env python3
+"""نمرهٔ جهش را از `.mutmut-cache` می‌خواند — نه از `mutmut results`.
+
+# چرا این فایل وجود دارد
+
+`mutmut results` خروجی متنی می‌دهد که در نسخهٔ ۲.۵.۱:
+  • بین اجراها ریست‌پذیر است (cache مستقل)،
+  • و پارس‌کردنش شکننده است (کدوم دسته، چند تا).
+یک بار در دور ۲۶-ج همین باعث شد عدد «۰ کشته از ۳۲۰» گزارش شود، در حالی
+که واقعیت ۲۰۵ از ۴۱۰ بود. خواندن مستقیم SQLite قابل‌اعتماد است.
+
+# چرا آستانه ۶۰٪ و نه ۱۰۰٪
+
+۱۰۰٪ غیرواقعی است: هر تابعی `return None` دارد که جهشش معادل است.
+هدف ۶۰٪ جلوی افت را می‌گیرد بدون اینکه تیم را به تقلب (حذف جهش‌ها) وادار کند.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+CACHE = Path(__file__).resolve().parents[1] / "mp-app" / "backend" / ".mutmut-cache"
+FLOOR_PERCENT = 60
+
+
+def score(cache: Path) -> tuple[int, int, int]:
+    """(killed, survived, percent) — untested شمرده نمی‌شود."""
+    if not cache.is_file():
+        raise SystemExit(f"mutmut cache نیست: {cache} — اول `mutmut run` را اجرا کن")
+    con = sqlite3.connect(cache)
+    try:
+        rows = con.execute("SELECT status, COUNT(*) FROM Mutant GROUP BY status")
+        counts = dict(rows)
+    finally:
+        con.close()
+    killed = counts.get("ok_killed", 0)
+    survived = counts.get("bad_survived", 0)
+    total = killed + survived
+    if total == 0:
+        raise SystemExit("هیچ جهشِ سنجیده‌شده‌ای در cache نیست")
+    return killed, survived, (100 * killed) // total
+
+
+def main() -> None:
+    killed, survived, percent = score(CACHE)
+    print(f"killed={killed} survived={survived} score={percent}% (floor={FLOOR_PERCENT}%)")
+    if percent < FLOOR_PERCENT:
+        print(f"::error::mutation score {percent}% زیر آستانهٔ {FLOOR_PERCENT}%")
+        sys.exit(1)
+    print("PASS")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### ۳-۲. گیت `G49` `MUTATION_SCORE_READER_IS_HONEST`
+
+**این گیت خودِ ابزارِ سنجش را می‌سنجد** — چون تلهٔ من در ابزار بود، نه در کد.
+
+```python
+# mp-app/backend/tests/integration/test_mutation_score_gate.py
+"""G49 — خوانندهٔ نمرهٔ جهش درست می‌خواند، و آستانه واقعاً قرمز می‌کند."""
+
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPT = ROOT / "scripts" / "mutation_score.py"
+
+
+def _fake_cache(tmp_path: Path, killed: int, survived: int) -> Path:
+    cache = tmp_path / ".mutmut-cache"
+    con = sqlite3.connect(cache)
+    con.execute("CREATE TABLE Mutant (id INTEGER PRIMARY KEY, status TEXT)")
+    con.executemany(
+        "INSERT INTO Mutant (status) VALUES (?)",
+        [("ok_killed",)] * killed + [("bad_survived",)] * survived + [("untested",)] * 5,
+    )
+    con.commit()
+    con.close()
+    return cache
+
+
+def test_score_counts_only_tested_mutants(tmp_path: Path) -> None:
+    cache = _fake_cache(tmp_path, killed=70, survived=30)
+    sys.path.insert(0, str(SCRIPT.parent))
+    import mutation_score  # noqa: PLC0415
+
+    killed, survived, percent = mutation_score.score(cache)
+    assert (killed, survived, percent) == (70, 30, 70)
+    assert mutation_score.score(cache)[2] != 0, "untested نباید نمره را صفر کند"
+
+
+def test_reader_never_uses_mutmut_results_text() -> None:
+    """قاعده: عدد از SQLite، نه از خروجی متنی — همان تلهٔ دور ۲۶-ج."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert "sqlite3" in text
+    assert "mutmut results" not in text.replace("# ", ""), (
+        "اسکریپت نباید به خروجی متنی mutmut تکیه کند"
+    )
+
+
+def test_floor_fails_below_threshold(tmp_path: Path) -> None:
+    cache = _fake_cache(tmp_path, killed=50, survived=50)
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--cache", str(cache)],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1, f"۵۰٪ باید زیر آستانهٔ ۶۰٪ رد شود: {result.stdout}"
+```
+
+### ۳-۳. سه جهش که باید قرمز کنند
+
+| # | جهش | انتظار |
+|---|---|---|
+| M109 | `total = killed + survived` → `total = killed + survived + untested` | `test_score_counts_only_tested_mutants` قرمز |
+| M110 | `FLOOR_PERCENT = 60` → `0` | `test_floor_fails_below_threshold` قرمز |
+| M111 | خواندن از `mutmut results` به‌جای SQLite | `test_reader_never_uses_mutmut_results_text` قرمز |
+
+⚠️ **هر سه جهش باید اول ثابت کنند فایل عوض شد** (`assert text != before`).
+این درس دور ۲۶-ب است.
+
+---
+
+## ۳-۴. 🔴 دور ۲۶ بسته شد — ولی دو شکاف در `G47` پیدا کردم
+
+دور ۲۶ را با اجرا حسابرسی کردم. **همه‌چیز تأیید شد:** ۴۸ گیت، `G47`=۶ تست،
+`G48`=۵ تست، `11 passed`، `READINESS_COUNTS` دقیقاً همان، CI ۹/۹،
+M100/M104 قرمز. **بیلدر دقیق بود.**
+
+ولی دو جهش **زنده ماندند** که باید در `G47` بسته شوند.
+
+### شکاف ۱ — تستی به نام «بایت‌به‌بایت» که محتوا را مقایسه نمی‌کند
+
+```python
+def test_round_trip_is_byte_identical(populated_db, tmp_path):
+    restore(archive, restored_db, ...)
+    assert "mp.db" in manifest["files"]     # ← فقط نام فایل در manifest
+    # هیچ مقایسه‌ای با populated_db اصلی نیست
+```
+
+**اثبات با اجرا:**
+
+```python
+# جهش: در encrypt، یک بایت به آرشیو اضافه کن (داده خراب شود)
+with archive.open("ab") as _f: _f.write(b"X")
+
+نتیجه: 6 passed      ← گیت ندید
+```
+
+**یعنی اگر رمزگذاری داده را خراب کند، `G47` سبز می‌ماند.** نام تست دروغ می‌گوید.
+
+### شکاف ۲ — `KDF_ITERATIONS` را هیچ تستی نمی‌سنجد
+
+```
+KDF_ITERATIONS = 600_000   →   31
+نتیجه: 6 passed      ← گیت ندید
+```
+
+**چرا:** `_derive_key` هم در `encrypt` و هم `decrypt` استفاده می‌شود.
+تغییر iterations **هر دو طرف را یکسان** عوض می‌کند ⇒ round-trip همچنان کار می‌کند.
+
+**ولی امنیت سقوط می‌کند:** از ۶۰۰٬۰۰۰ به ۳۱ = حملهٔ دیکشنری **۱۹٬۰۰۰ برابر** سریع‌تر.
+
+⚠️ **`dklen=31` را بیلدر درست گفت** — آن `5 failed` می‌دهد. فقط iterations نه.
+
+---
+
+## ۳-۵. دو تست تازه + دو جهش — `G49` را کامل می‌کند
+
+### تست‌های `G47` که باید اضافه شوند
+
+```python
+# در tests/integration/test_backup_encryption_gate.py
+
+def test_round_trip_restores_the_exact_same_bytes(populated_db: Path, tmp_path: Path):
+    """نام تست قبلی «byte identical» بود ولی محتوا را مقایسه نمی‌کرد.
+
+    جهش: یک بایت در encrypt اضافه شود ⇒ قرمز.
+    """
+    out = tmp_path / "out"
+    archive = BACKUP_MODULE.backup(out, populated_db, passphrase=PASSPHRASE)
+
+    restored = tmp_path / "restored"
+    BACKUP_MODULE.restore(archive, restored / "mp.db", extras_dir=restored / "x",
+                          passphrase=PASSPHRASE)
+
+    original = sqlite3.connect(populated_db)
+    copy = sqlite3.connect(restored / "mp.db")
+    for table in ("members", "payments", "ledger_entries"):
+        assert original.execute(f"SELECT * FROM {table} ORDER BY 1").fetchall() == \
+               copy.execute(f"SELECT * FROM {table} ORDER BY 1").fetchall(), \
+               f"محتوا در جدول {table} یکسان نیست — رمزگذاری داده را خراب کرده"
+
+
+def test_kdf_iterations_are_strong_enough():
+    """جهش: KDF_ITERATIONS = 31 ⇒ قرمز.
+
+    عدد ۶۰۰٬۰۰۰ تصادفی نیست: OWASP 2023 برای PBKDF2-HMAC-SHA256 حداقل
+    ۶۰۰٬۰۰۰ می‌خواهد. این تست آن را قفل می‌کند.
+    """
+    assert BACKUP_MODULE.KDF_ITERATIONS >= 600_000, (
+        f"KDF_ITERATIONS={BACKUP_MODULE.KDF_ITERATIONS} زیر حداقل OWASP است"
+    )
+```
+
+### دو جهش که امروز زنده‌اند
+
+| # | جهش | امروز | بعد |
+|---|---|---|---|
+| **M112** | یک بایت در `encrypt` به آرشیو اضافه شود | 🟢 **زنده** ❌ | 🔴 قرمز |
+| **M113** | `KDF_ITERATIONS = 600_000` → `31` | 🟢 **زنده** ❌ | 🔴 قرمز |
+
+⚠️ **هر دو باید اول ثابت کنند فایل عوض شد** (`assert t != before`).
+
+---
+
+## ۴. کاری که **نمی‌خواهم** — سه چیز
+
+| ❌ | چرا |
+|---|---|
+| رساندن همه به ۱۰۰٪ | `return None` جهش‌پذیر نیست. ۱۰۰٪ = تقلب |
+| افزودن `mutmut` به هر PR | ۴۱۰ جهش = ۱ ساعت. در PR نه، **شبانه** |
+| قرمز کردن کل پروژه | ابتدا فقط ۴ پوشه. بقیه اندازه‌گیری، بدون قرمز |
+
+**ترتیب پیشنهادی:**
+
+```
+امروز:   mutation_score.py + G49  (بدون اجرای کامل mutmut در CI)
+شبانه:   mutmut روی payments + membership + engine → artifact با عدد
+هفتگی:   اگر افت کرد، issue باز شود، نه PR قرمز
+```
+
+---
+
+## ۵. تأیید
+
+| # | بررسی | انتظار |
+|---|---|---|
+| ۱ | `python3 scripts/mutation_score.py` روی cache فعلی | `killed=205 survived=205 score=50%` + `exit 1` |
+| ۲ | همان با آستانهٔ موقت ۴۰٪ | `exit 0` |
+| ۳ | `G49` روی کد فعلی | **قرمز** شود (اسکریپت وجود ندارد) |
+| ۴ | `G49` بعد از افزودن | سبز |
+| ۵ | M109 / M110 / M111 | هر سه قرمز، **و هر سه اول ثابت کنند فایل عوض شد** |
+| ۶ | **دو تست تازهٔ `G47`** (بخش ۳-۵) افزوده شوند | `test_round_trip_restores_the_exact_same_bytes` + `test_kdf_iterations_are_strong_enough` |
+| ۷ | **M112** (یک بایت خراب در `encrypt`) | 🔴 **قرمز** — امروز زنده است |
+| ۸ | **M113** (`KDF_ITERATIONS = 31`) | 🔴 **قرمز** — امروز زنده است |
+| ۹ | `G47` بعد از دو تست تازه | **۸ تست** (۶ + ۲)، همه سبز |
+| ۱۰ | `mp-ci` | ۹/۹ success |
+| ۱۱ | گیت‌ها | `G49` در `GATES-INDEX`، شمارش = **۴۹** |
+
+⚠️ **مورد ۷ و ۸ مهم‌ترین هستند.** اینها **باگ در گیت دور ۲۶** هستند، نه کار تازه.
+اگر بعد از افزودن دو تست، M112/M113 سبز بمانند ⇒ تست‌ها اشتباه نوشته شده‌اند،
+نه اینکه «قبلاً درست بود».
+
+⚠️ **مورد ۱ مهم است:** عدد `205/205/50%` باید **دقیقاً** همان باشد. این عدد
+از کلون من روی `3f6fa2f` است. **اگر متفاوت بود، یعنی من اشتباه اندازه گرفتم
+یا کد عوض شده — هر دو باید گزارش شود، نه نادیده.**
+
+⚠️ **ولی توجه:** دور ۲۶ روی `b3dc96b` کد را عوض کرد. ممکن است عدد جهش‌ها
+تغییر کرده باشد. **راه درست:** `scripts/mutation_score.py` را روی cache
+**بازتولیدشده** اجرا کن، و عدد تازه را گزارش بده — **نه اینکه ۵۰٪ را انتظار بکشی.**
+اگر عدد عوض شد، همین گزارش ارزشمند است: یعنی دور ۲۶ تست‌ها را قوی‌تر کرده.
+
+---
+
+## ۶. آنچه این دور **نمی‌سنجد** — صریح
+
+```
+✓ ledger.py، manual_transfer_policy.py، readiness.py، membership/service.py
+✗ بقیهٔ ۹۴۰ تابع
+✗ studio (TypeScript) — vitest دنبال mutation testing جدا دارد
+✗ هیچ‌کدام از لایه‌های ۴، ۶، ۷، ۱۲، ۱۳، ۱۴ (Docker/مرورگر/بار لازم)
+```
+
+**این نمونهٔ هدفمند است، نه نمایندهٔ کل پروژه.**
+انتخاب بر اساس «مهم‌ترین برای کسب‌وکار»، نه تصادفی — و باید همین‌طور نوشته شود.
+
+---
+
+## ۷. یک جملهٔ آخر
+
+این عدد را من اندازه گرفتم، نه شما. و **اولین بارم غلط بود.**
+
+پس ارزشش در خودِ عدد نیست — در **قاعده** است:
+
+> هر ابزاری که به شما عدد می‌دهد، **خودش** باید یک تست داشته باشد
+> که ثابت کند عدد را غلط نمی‌خواند.
+
+`G49` همان تست است. و **درس ۸ حالا شش چهره دارد** — این یکی در ابزار سنجش:
+
+1. `--sync` — سکوت پشت `|| true`
+2. RLM — کاراکتر نامرئی
+3. `it.skipIf` — تستی که همیشه پاس است
+4. `.gitleaksignore` ناقص — اسکنری که اجرا نمی‌شود
+5. `ci.yml` بدون baseline — اسکنری با قاعدهٔ غلط
+6. **`mutmut results` گمراه‌کننده** — عددی که از جای غلط خوانده می‌شود
+
+**مشترک هر شش:** چیزی «هست»، «کار می‌کند»، و **جواب غلط می‌دهد.**

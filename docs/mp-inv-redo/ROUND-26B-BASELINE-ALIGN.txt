@@ -1,0 +1,330 @@
+دور ۲۶-ب — یک تناقض، دو قاعده: `CI-CVE-02` در `ci.yml` اجرا نشده
+
+> **مؤکول به دور ۲۶ اصلی نیست.** این کوچک و فوری است — مثل ۲۶-الف.
+> دور ۲۶ اصلی (پروفایل + `G47`/`G48`) **بعد از این**.
+
+---
+
+## ۰. رزرو شمارهٔ گیت — قبل از هر کاری
+
+`GATES-INDEX.md` روی `5205b58`:
+
+```
+| G44 | SECURITY_SIGNALS_VISIBLE     |
+| G45 | GITLEAKS_IGNORE_WELL_FORMED  |
+```
+
+رزرو شده:
+
+| گیت | نام | صاحب |
+|---|---|---|
+| `G45` | `GITLEAKS_IGNORE_WELL_FORMED` | دور ۲۶-الف — **تمام** |
+| **`G46`** | **`TREE_SCAN_SEPARATE_FROM_HISTORY`** | **همین دور** |
+| `G47` | `BACKUP_ENCRYPTED_AT_REST` | دور ۲۶ |
+| `G48` | `DEPLOYMENT_PROFILE` | دور ۲۶ |
+| `G49` | `MUTATION_SCORE_READER_IS_HONEST` | دور ۲۶-ج |
+
+⚠️ **این دو شماره جابه‌جا شدند نسبت به نسخهٔ قبل.** قبلاً `G46` بکاپ بود.
+حالا `G46` مالِ همین دور است. دور ۲۶ هم به‌روز شده (`G47`/`G48`).
+**اگر `GATES-INDEX` چیز دیگری گفت، آن حاکم است — توقف و گزارش.**
+
+---
+
+# ۱. یافته — با کد اثبات شد، نه با حدس
+
+شما (`CI-CVE-02`، ۲۰۲۶-۱۱-۲۹) گفتید:
+
+> «گذشته را قبول کن، فقط جلوی رمزهای تازه را بگیر.»
+
+## دو اسکن وجود دارد، با دو قاعدهٔ متفاوت
+
+### `staging.yml` — درست
+
+```yaml
+env:
+  GITLEAKS_BASELINE_AT: 1fa5c36
+...
+/tmp/gitleaks/gitleaks git ... --log-opts="${GITLEAKS_BASELINE_AT}..HEAD" .
+exit "$HISTORY_STATUS"          # ← تازه قرمز میکند
+...
+/tmp/gitleaks/gitleaks dir ...   # ← درخت فقط گزارش
+```
+
+✅ تصمیم شما دقیقاً اجرا شده.
+
+### `ci.yml` — **نقض**
+
+```yaml
+      - name: Scan full Git history (redacted metadata)
+        run: |
+          /tmp/gitleaks/gitleaks git --redact ... .    # ← بدون --log-opts
+          scan_status=$?
+```
+
+`grep -c GITLEAKS_BASELINE_AT .github/workflows/ci.yml` = **۰**
+
+یعنی `ci.yml` **کل ۷۷۳ کامیت** را اسکن میکند. اگر یک finding قدیمی
+(مثلاً از ۱۹ نوامبر) در `.gitleaksignore` نباشد، CI **قرمز** میشود —
+دقیقاً چیزی که شما گفتید **نباید** بشود.
+
+---
+
+## ۲. چرا الان قرمز نیست؟
+
+|<small></small>| |
+|---|---|
+| ۵۰۱ finding قدیمی | همه در `.gitleaksignore` هستند |
+| نتیجهٔ اسکن | `{"findings": []}` = artifact ۱۸۰ بایت |
+| سبزی فعلی | **شانسی است، نه طراحی** |
+
+**سناریوی شکست:**
+
+```
+روزی یک خط از .gitleaksignore به‌درستی حذف/اصلاح شود
+  ↓
+ci.yml کل تاریخچه را می‌گردد
+  ↓
+finding از ۱۹ نوامبر پیدا می‌شود
+  ↓
+CI قرمز — به‌خاطر چیزی که شما پذیرفتید
+```
+
+---
+
+## ۳. این همان «دو منبع حقیقت» است
+
+```
+یا دو اسکن ⟶ باید یک قاعده داشته باشند
+یا یک اسکن  ⟶ منبع واحد
+```
+
+الان **دو اسکن با دو قاعده** — بدترین حالت. `staging` میگوید «تازه مهم است»،
+`ci` میگوید «همه مهم است». هر کدام سبز/قرمز شدن دیگری را نفی میکند.
+
+⚠️ **این را با دور ۲۶-الف قاطی نکن.** آن دور گفت «گیت اجرا نمیشود».
+این دور می‌گوید «گیت اجرا میشود، ولی **با قاعدهٔ غلط**». دو بیماری جدا.
+
+---
+
+# ۴. اصلاح: `ci.yml` را به `staging.yml` هم‌تراز کن (گزینهٔ الف)
+
+## ۴-۱. `env` اضافه کن
+
+```yaml
+      - name: Install verified Gitleaks CLI
+        ...
+```
+
+به قبل از آن، در همان step یا step جدید:
+
+```yaml
+      - name: Secret scan — history since baseline (OPS-14 / CI-CVE-02)
+        env:
+          # تصمیم مالک ۲۰۲۶-۱۱-۲۹: هر finding در کامیت‌های **بعد از** این SHA
+          # قرمز است؛ هر finding قبلی فقط با دلیل در `.gitleaksignore` می‌ماند.
+          GITLEAKS_BASELINE_AT: 1fa5c36
+        run: |
+```
+
+⚠️ **`1fa5c36` باید **همان** مقدار `staging.yml` باشد.** اگر یکی عوض شود و
+دیگری نه، دوباره دو قاعده داریم. این را `G46` می‌سنجد (پایین).
+
+## ۴-۲. اسکن تاریخچه: بازهٔ baseline بگیر
+
+```diff
+-          /tmp/gitleaks/gitleaks git --redact --no-banner --log-level=error \
+-            --report-format=json --report-path=/tmp/gitleaks-report.json .
++          if ! git cat-file -e "${GITLEAKS_BASELINE_AT}^{commit}" 2>/dev/null; then
++            echo "::error::baseline ${GITLEAKS_BASELINE_AT} در تاریخچه نیست (fetch-depth: 0 را چک کنید)"
++            exit 1
++          fi
++          /tmp/gitleaks/gitleaks git --redact --no-banner --log-level=error \
++            --report-format=json --report-path=/tmp/gitleaks-history.json \
++            --log-opts="${GITLEAKS_BASELINE_AT}..HEAD" .
+           scan_status=$?
+```
+
+⚠️ **`fetch-depth: 0` از قبل هست** (خط ۲۱) — پس `--log-opts` کار میکند.
+ولی چکِ `git cat-file -e` را **نگه دار**: اگر روزی کسی `fetch-depth` را
+عوض کند، پیام باید **صریح** باشد، نه «bad revision».
+
+## ۴-۳. اسکن درخت: جدا، فقط گزارش
+
+بعد از قدم تاریخچه، **قبل از** `exit`:
+
+```yaml
+      - name: Scan working tree (report only, never blocking)
+        run: |
+          set +e
+          /tmp/gitleaks/gitleaks dir --redact --no-banner --log-level=error \
+            --report-format=json --report-path=/tmp/gitleaks-tree.json . \
+            > /tmp/gitleaks-tree.txt 2>&1
+          tree_status=$?
+          set -e
+          if [ -f /tmp/gitleaks-tree.json ]; then
+            count=$(python3 -c "import json;print(len(json.load(open('/tmp/gitleaks-tree.json'))))" 2>/dev/null || echo "?")
+            echo "### Gitleaks — tree scan (report only)" >> "$GITHUB_STEP_SUMMARY"
+            echo "یافتهٔ درخت: ${count} (غیرمسدودکننده)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$count" != "0" ]; then
+              echo "::warning::گیتلکس در درخت ${count} یافته دید — گزارش در artifact، قرمز نمی‌کند"
+            fi
+          fi
+          exit 0          # ← عمداً صفر
+```
+
+**چرا درخت قرمز نمیکند:** finding درخت **کامیت ندارد**، پس fingerprint
+نمی‌تواند بگیردش. اگر قرمز کند، هیچ راه خاموش‌کردنی نیست — همان دام
+`REPORT-QF-00` که دور ۲۶-الف بست. `staging.yml` همین تصمیم را گرفته و
+در کامنتش نوشته. **همان قاعده، حالا در دو جا.**
+
+## ۴-۴. artifact: هر دو
+
+```yaml
+      - name: Publish redacted finding metadata (artifact)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: gitleaks-findings-metadata
+          path: |
+            /tmp/gitleaks-findings.json
+            /tmp/gitleaks-tree.json
+          if-no-files-found: warn
+          retention-days: 14
+```
+
+---
+
+# ۵. گیت `G46` `TREE_SCAN_SEPARATE_FROM_HISTORY`
+
+**ادعا:** در **هر** فایلی که گیتلکس اجرا میکند، اسکن تاریخچه و اسکن درخت
+**دو قدم جدا** با **دو قاعدهٔ صریح** هستند و baseline **یکی** است.
+
+```python
+# mp-app/backend/tests/integration/test_gitleaks_scan_topology_gate.py
+"""G46 — تاریخچه و درخت دو اسکن جدا، و baseline در همه‌جا یکی است."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+WORKFLOWS = ROOT / ".github" / "workflows"
+
+
+def _yaml(name: str) -> str:
+    return (WORKFLOWS / name).read_text(encoding="utf-8")
+
+
+def _scanning_workflows() -> list[Path]:
+    return [p for p in WORKFLOWS.glob("*.yml") if "gitleaks" in p.read_text(encoding="utf-8")]
+
+
+def test_every_history_scan_is_bounded_by_the_same_baseline() -> None:
+    baselines = set()
+    for path in _scanning_workflows():
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'--log-opts="?\$\{GITLEAKS_BASELINE_AT\}', text):
+            pass
+        baselines |= set(re.findall(r"GITLEAKS_BASELINE_AT:\s*([0-9a-f]{7,40})", text))
+    assert baselines, "هیچ baseline ای تعریف نشده"
+    assert len(baselines) == 1, f"baseline چندگانه: {sorted(baselines)}"
+
+
+def test_no_unbounded_history_scan() -> None:
+    """`gitleaks git` بدون `--log-opts` = کل تاریخچه = نقض CI-CVE-02."""
+    offenders = []
+    for path in _scanning_workflows():
+        text = path.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if "gitleaks git" in line and "--log-opts" not in line:
+                # ادامه در خط بعد ممکن است
+                nxt = text.splitlines().index(line) + 1
+                if "--log-opts" not in text.splitlines()[nxt]:
+                    offenders.append(f"{path.name}: {line.strip()}")
+    assert offenders == [], f"اسکن تاریخچه بدون baseline: {offenders}"
+
+
+def test_tree_scan_is_never_blocking() -> None:
+    """`gitleaks dir` باید فقط گزارش باشد — درخت fingerprint ندارد."""
+    for path in _scanning_workflows():
+        text = path.read_text(encoding="utf-8")
+        if "gitleaks dir" not in text:
+            continue
+        assert "exit 0" in text, f"{path.name}: اسکن درخت هست ولی exit 0 نیست"
+```
+
+**چهار جهش:**
+
+| # | جهش | انتظار |
+|---|---|---|
+| M95 | `--log-opts` را از `ci.yml` حذف کن | `test_no_unbounded_history_scan` قرمز |
+| M96 | `GITLEAKS_BASELINE_AT` در `ci.yml` را `abc1234` کن | `test_every_history_scan_is_bounded_by_the_same_baseline` قرمز |
+| M97 | `exit 0` اسکن درخت را به `exit "$tree_status"` عوض کن | `test_tree_scan_is_never_blocking` قرمز |
+| M98 | baseline را کامل حذف کن (env نباشد) | `test_every_history_scan...` قرمز |
+
+---
+
+# ۶. تأیید — با اجرا، نه با ادعا
+
+| # | بررسی | انتظار |
+|---|---|---|
+| ۱ | `grep -c GITLEAKS_BASELINE_AT .github/workflows/ci.yml` | **≥ ۱** (الان ۰) |
+| ۲ | `grep -A2 "gitleaks git" .github/workflows/ci.yml` | باید `--log-opts=` داشته باشد |
+| ۳ | `grep -A2 "gitleaks dir" .github/workflows/ci.yml` | باید وجود داشته باشد |
+| ۴ | `G46` روی `5205b58` | **قرمز** شود (الان `ci.yml` نقض میکند) |
+| ۵ | `G46` بعد از اصلاح | سبز |
+| ۶ | M95 / M96 / M97 / M98 | هر چهار قرمز |
+| ۷ | `mp-ci` روی شاخهٔ اصلاح | ۹/۹ success |
+| ۸ | artifact `gitleaks-findings-metadata` | حالا **دو** فایل: findings + tree |
+| ۹ | step ۵ در `secret-scan` | **success** و بازه در summary چاپ شود |
+
+⚠️ **مورد ۴ مهم است:** `G46` باید **اول قرمز شود**. اگر روی `5205b58`
+سبز شد، یعنی چیزی را نمی‌سنجد.
+
+⚠️ **مورد ۶:** اگر M95 قرمز نشد، یعنی regex من ضعیف است — **گیت را تقویت کن**،
+جهش را حذف نکن. جهشی که قرمز نمیکند، جهش نیست.
+
+---
+
+# ۷. کاری که نباید بکنی
+
+| ❌ | چرا |
+|---|---|
+| `\|\| true` روی قدم تاریخچه | همان تصمیم را برمی‌گرداند |
+| حذف `secret-scan` از `ci.yml` | `staging` فقط روی `workflow_call` اجرا می‌شود؛ این لازم است |
+| `exit 1` روی اسکن درخت | هیچ راه خاموش‌کردنی ندارد — همان دام `REPORT-QF-00` |
+| `baseline` متفاوت در دو فایل | `G46` قرمز میکند — عمداً |
+| `fetch-depth: 0` را به `1` برگرداندن | `--log-opts` می‌شکند (`bad revision`) |
+
+---
+
+# ۸. تفکیک سه دور — برای اینکه قاطی نشوند
+
+| دور | چه چیزی را بست | گیت |
+|---|---|---|
+| ۲۶-الف | گیت **اجرا نمی‌شد** (خط ناقص در `.gitleaksignore`) | `G45` |
+| **۲۶-ب** | گیت **با قاعدهٔ غلط** اجرا می‌شد (بدون baseline) | **`G46`** |
+| ۲۶ اصلی | پروفایل استقرار + بکاپ رمزشده | `G47`، `G48` |
+
+⚠️ **هر سه بیماری از یک خانواده‌اند** — «ابزاری که خودش را از دیده‌ها پنهان
+می‌کند». درس ۸ حالا **پنج چهره** دارد:
+
+1. `--sync` — سکوت پشت `\|\| true`
+2. RLM — کاراکتر نامرئی
+3. `it.skipIf` — تستی که همیشه پاس است
+4. `.gitleaksignore` ناقص — اسکنری که هرگز اجرا نمی‌شود
+5. **`ci.yml` بدون baseline** — اسکنری که قاعدهٔ غلط دارد
+
+**مشترک هر پنج:** چیزی «هست»، «کار می‌کند»، و **جواب غلط می‌دهد**.
+
+---
+
+# ۹. خط پایانی
+
+| قبل | بعد |
+|---|---|
+| `ci.yml`: کل ۷۷۳ کامیت | `ci.yml`: `1fa5c36..HEAD` |
+| سبز چون شانسی | سبز چون **چیزی نیست** |
+| `staging` و `ci` دو قاعده | **یک** قاعده، دو محل اجرا |
+| `G46` نبود | `G46` می‌سنجد که برنگردد |
+
+**بعد از این، دور ۲۶ اصلی.**
