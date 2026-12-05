@@ -28,34 +28,34 @@
 | 14 | **P2-5** | TODO | — | اعداد فارسی در ۱۴ از ۶۷ فایل | — |
 | 15 | **P3-1..12** | TODO | — | ۱۲ فیچر تعاملی — `OWNER_DECISION` | تصمیم |
 | 16 | **P4** | TODO | — | مسدود یا نیاز به تصمیم | متغیر |
-| 17 | **P5** | ✅ DONE | «نصب نکن» مستند شد | — | — |
+| 17 | **P5** | 📄 UNVERIFIED | «نصب نکن» مستند شد | — | — |
 | 18 | **P6-1** | TODO | — | اسکرین‌شات بعد از P0-1 و P0-2 | P0 |
 | 19 | **P6-2** | TODO | — | پرامپت Flutter با پالت درست بازنویسی | — |
 | 20 | **P6-3** | TODO | — | `muscle-map/README.md` بعد از P0 | P0 |
 | 21 | **P6-4** | TODO | — | اسکریپت گزارش خودکار دروازه‌ها | — |
-| 22 | **P7-1** | ✅ DONE | `dembrandt` اجرا شد، ۴ خروجی | — | — |
-| 23 | **P7-2** | ✅ DONE | `curl :5189/tokens.html` → 200 | — | — |
-| 24 | **P7-3** | ✅ DONE | dembrandt روی tokens.html → ۳ رنگ | — | — |
+| 22 | **P7-1** | 📄 UNVERIFIED | `dembrandt` اجرا شد، ۴ خروجی | — | — |
+| 23 | **P7-2** | 📄 UNVERIFIED | `curl :5189/tokens.html` → 200 | — | — |
+| 24 | **P7-3** | 📄 UNVERIFIED | dembrandt روی tokens.html → ۳ رنگ | — | — |
 | 25 | **P7-4** | TODO | — | `npx backstop init` روی `tokens.html` | — |
-| 26 | **P7-5** | ✅ DONE | `NOTES.md` ۲۸۲ خط | — | — |
+| 26 | **P7-5** | 📄 UNVERIFIED | `NOTES.md` ۲۸۲ خط | — | — |
 | 27 | **P7-6** | TODO | — | `primaryDark` روی کارت ۴٫۸۲ — قانون یا تغییر | OWNER_DECISION |
 | 28 | **P7-7** | TODO | — | `border` شفاف → `borderSolid` | — |
 | 29 | **P7-8** | TODO | — | `tokens.html` به baseline تبدیل | P7-4 |
-| 30 | **P8-1** | ✅ DONE | `showcase.html` · صفر خطا | — | — |
-| 31 | **P8-2** | ✅ DONE | ۵ باگ مستند در `BUILD-LOG.md` | — | — |
+| 30 | **P8-1** | 📄 UNVERIFIED | `showcase.html` · صفر خطا | — | — |
+| 31 | **P8-2** | 📄 UNVERIFIED | ۵ باگ مستند در `BUILD-LOG.md` | — | — |
 | 32 | **P8-3** | TODO | — | ۴ درس را به `NOTES.md` «تله‌ها» اضافه کن | — |
 | 33 | **P8-4** | TODO | — | انتقال `showcase.html` به MP Studio؟ | OWNER_DECISION |
 | 34 | **P8-5** | TODO | — | سه کامپوننت نوا را به React پورت کن | OWNER_DECISION |
 | 35 | **G50** | TODO | — | دروازهٔ بعدی | — |
 | 36 | **M114** | TODO | — | mutation بعدی | — |
 | 37 | **L6-2** | 🟡 ۳/۷۰ | run-sloplint.sh | ۶۷ FAIL محصول مانده (۳ مثبت کاذب) | — |
-| 38 | **L6-2** | ✅ DONE | Sidebar ۱۲ آیکون → SVG | — | — |
+| 38 | **L6-2** | 📄 UNVERIFIED | Sidebar ۱۲ آیکون → SVG | — | — |
 | 39 | **L6-3** | TODO | — | ۲۱ رنگ inline → توکن | P7-7 |
 | 40 | **DB-1** | ✅ DONE | `06-…/DB-1/EVIDENCE.md` · ۱۳ تست | — | — |
 | 41 | **DB-2** | ✅ DONE | `06-…/DB-2/EVIDENCE.md` · ۶ باگ · ۷ تست | — | — |
-| 42 | **A11Y-1** | ✅ DONE | `role="meter"` · ۴ تست | — | — |
-| 43 | **CRASH-1** | ✅ DONE | ErrorBoundary + ۳ باگ سفید | — | — |
-| 44 | **HEAD-1** | ✅ DONE | ۲۹ فایل `h3` بدون `h2` | — | — |
+| 42 | **A11Y-1** | 📄 UNVERIFIED | `role="meter"` · ۴ تست | — | — |
+| 43 | **CRASH-1** | 📄 UNVERIFIED | ErrorBoundary + ۳ باگ سفید | — | — |
+| 44 | **HEAD-1** | 📄 UNVERIFIED | ۲۹ فایل `h3` بدون `h2` | — | — |
 | 45 | **FE-0** | TODO | — | **لندینگ** — منتظر `landing-audience` | DB-3 |
 | 46 | **FE-1** | TODO | — | ۸۶ `glass-card` → ۵ سطح | — |
 | 47 | **Q11-1** | 🔴 OWNER | `uiLibraryGate.test.ts` regex کامنت را هم می‌گیرد | تصمیم مالک |
@@ -63,13 +63,13 @@
 | 49 | **DB-4** | ✅ DONE | `06-…/DB-4/EVIDENCE.md` · `/welcome` | — | — |
 | 50 | **VC-1** | ✅ DONE | `06-…/VC-1/EVIDENCE.md` · ۳ تم | — | — |
 | 51 | **MB-1** | ✅ DONE | `06-…/MB-1/EVIDENCE.md` · audit حذف | — | — |
-| 52 | **CMDP-1** | ✅ DONE | CommandPalette در کل اپ | — | — |
-| 53 | **HB-1** | ✅ DONE | HairlineBarbell — ۲ باگ مرورگری | — | — |
+| 52 | **CMDP-1** | 📄 UNVERIFIED | CommandPalette در کل اپ | — | — |
+| 53 | **HB-1** | 📄 UNVERIFIED | HairlineBarbell — ۲ باگ مرورگری | — | — |
 | 54 | **PRC-1** | 🔴 OPEN | **قیمت: بی‌جواب ماند** — بخش ساخته نشد | مالک جواب دهد | DB-5 |
 | 55 | **MUSCLE-1** | ⏸ BACKLOG | `MuscleMap` ۳۱۰ خط، صفر استفاده | `VolumePanel` | — |
 | 56 | **OTP-1** | ⏸ BACKLOG | `OtpInput` ۲۲۰ خط، صفر استفاده | بررسی | — |
 | 57 | **SK-1** | ✅ DONE | **۲۱ مهارت** + `DESIGN.md` ۱۹ قاعده | — | — |
-| 58 | **DR-1** | ✅ DONE | `designRules.test.ts` — ۵ قاعده خودکار | — | — |
+| 58 | **DR-1** | 📄 UNVERIFIED | `designRules.test.ts` — ۵ قاعده خودکار | — | — |
 | 59 | **LN-1** | ✅ DONE | دو تبار merge شد `b8f3785` · ۵۹۸ تست | — | — |
 | 60 | **AX-1** | ✅ DONE | axe-core · ۳۱ فایل h3 بدون h2 | — | — |
 | 61 | **CRASH-2** | ✅ DONE | **۳ باگ صفحهٔ سفید** + ErrorBoundary | — | — |
@@ -84,15 +84,27 @@
 ## شمارش
 
 ```
-✅ DONE        : 21   (+DB-3, DB-4, VC-1, MB-1, CMDP-1, HB-1, SK-1, DR-1)
-🟡 PARTIAL    :  0
+✅ DONE        : 12
+📄 UNVERIFIED : 14   ← کد نوشته شد، شاهدش در /tmp ماند
+🟡 PARTIAL    :  1
 ⬜ TODO       : 30
-⏸ BACKLOG    :  2   (MUSCLE-1، OTP-1 — یتیم، عمداً ثبت‌شده)
-🔴 BLOCKED    :  3   (B-1، Q11-1، PRC-1)
-❓ UNKNOWN    :  0
+⏸ BACKLOG    : 3   (MUSCLE-1، OTP-1، BRK-1)
+🔴 BLOCKED    : 5
+❓ UNKNOWN    : 1   (F1-1)
 ─────────────────────
-جمع           : 57
+📊 جمع           : 66
 ```
+
+### 📄 UNVERIFIED یعنی چه
+
+این 14 ردیف **ادعا** هستند، نه تأیید. کدشان نوشته شد و در `/tmp/mp` بود؛
+`/tmp` پاک شد و شاهد ثبت نشده بود. **هرگز این‌ها را DONE نخوان** تا در اجرای
+بعدی دوباره ساخته و شاهدشان ثبت شود.
+
+**سه استثنا که شاهدشان زیر ID دیگری ثبت شده:**
+- `A11Y-1` → شاهد در **METER-1**
+- `CRASH-1` → شاهد در **CRASH-2**
+- `HEAD-1` → شاهد در **AX-1**
 
 > ⚠️ **این عدد را با حافظه پر نکن.** هر بار با `bash script/todo-status.sh /tmp/mp` بسنج.
 

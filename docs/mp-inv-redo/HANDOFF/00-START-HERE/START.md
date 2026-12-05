@@ -148,3 +148,36 @@ npx vitest run      # باید 598 pass / 15 skip / 0 fail باشد
 5. **تعارض بین دو منبع حقیقت که خودت نمی‌توانی حل کنی**
 
 در بقیهٔ حالت‌ها: **کار بعدی را انتخاب کن و شروع کن.**
+
+---
+
+## ⚠️ `{tmp}` پایدار نیست
+
+هر مسیری مثل `/tmp/mp` در این پکیج **یک قرارداد** است، نه یک واقعیت.
+محیط بین نشست‌ها پاک می‌شود. **قبل از هر چرخه:**
+
+```bash
+# اگر /tmp/mp نیست، کلون تازه بزن
+[ -d /tmp/mp ] || git clone https://github.com/yousefghorbanian98-create/MP.git /tmp/mp
+cd /tmp/mp
+git config --set remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"   # قانون صفر
+git fetch --all
+```
+
+**و هر چیزی که در `/tmp` می‌سازی، قبل از پایان نشست داخل Chat2DB کپی کن.**
+این درس از دست دادن ۱۵۰۰ خط کد آمد.
+
+---
+
+## ⚠️ ارجاع‌هایی که در این پکیج **نیستند**
+
+| فایل | چرا |
+|---|---|
+| `02-STATE/CONTINUE-CARD.md` | جایگزین: `06-EVIDENCE-TEMPLATES/STATE-CARD.md` |
+| `04-REVIEW-SYSTEM/SELF-AUDIT.md` | ساخته نشد |
+| `07-APPENDIX/HISTORY.md` | ساخته نشد |
+| `BUILD-LOG.md` | جایگزین: `02-STATE/BUILD-STATE.md` ← لاگ چرخه‌ها |
+| `LINEAGE-BRIDGE.md` · `MERGE-SCRIPT.sh` | در `/tmp` ماندند (LN-1) |
+| `Eminem.zip` | روی `main` است، نه در این پکیج |
+
+**اگر به هرکدام رسیدی و نبود، این جدول را بخوان — نه اینکه بگردی.**
